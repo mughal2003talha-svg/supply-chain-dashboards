@@ -1,24 +1,62 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Supply Chain Dashboards | Demo</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<main>
-<h1>Supply Chain Dashboards</h1>
-<p class="lead mute">Six interactive dashboards for demand planning, replenishment and inventory control.</p>
-<div class="cards">
-<a class="card" href="fnv.html"><h2>FnV Dashboard</h2><p class="mute">Stock, sales, wastage and stockouts for fruit and vegetables.</p></a>
-<a class="card" href="szs.html"><h2>SZS Dashboard</h2><p class="mute">Stock and sales monitoring with an exception list.</p></a>
-<a class="card" href="mrp.html"><h2>MRP and Min/Max</h2><p class="mute">Net stock against open orders and propose requisitions.</p></a>
-<a class="card" href="forecast.html"><h2>Demand Forecasting</h2><p class="mute">Moving average against trend and seasonality, with a tested error for each.</p></a>
-<a class="card" href="abc-xyz.html"><h2>ABC-XYZ Segmentation</h2><p class="mute">Group SKUs by value and demand variability.</p></a>
-<a class="card" href="safety-stock.html"><h2>Safety Stock Calculator</h2><p class="mute">Safety stock, reorder point and max level from your own inputs.</p></a>
-</div>
-</main>
-<script src="lib.js"></script>
-</body>
-</html>
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Dashboards</title><meta name="claude:search" content="Demo portal with three supply chain dashboards: a live supply chain overview, payment vs purchase, and procurement prices vs CPI. Open a card to browse tabs, dates, tables and charts. Navy and green design. All names and figures are invented."><style>:root{--navy:#0b2a5b;--blue:#1d4ed8;--green:#1f9d55;--orange:#f28c28;--red:#c0392b;--bg:#eef3fa;--ink:#16233b;--mut:#5d6b82;--line:#dfe6f1}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--blue)}nav{background:var(--navy);color:#fff;display:flex;gap:4px;align-items:center;padding:0 20px;flex-wrap:wrap}
+nav b{margin-right:16px;padding:13px 0;letter-spacing:.4px}nav a{color:#cfe0ff;text-decoration:none;padding:14px 10px;font-size:14px;border-bottom:3px solid transparent}
+nav a:hover,nav a.on{color:#fff;border-bottom-color:var(--orange)}nav .r{margin-left:auto;display:flex;align-items:center;gap:4px}nav small{color:#9fb6dc;margin-right:6px}
+main{padding:24px 20px;max-width:1180px;margin:auto}h1,h2{color:var(--navy);margin:0 0 14px}h1{font-size:26px}h2{font-size:20px}
+.flash{background:#fff4e0;border-left:5px solid var(--orange);padding:10px 14px;margin-bottom:14px;border-radius:6px}
+.box{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 4px #0b2a5b1c;margin-bottom:16px}
+.muted{color:var(--mut)}small.muted{font-size:12.5px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;background:#fff;border-radius:14px;padding:22px;text-decoration:none;color:var(--ink);box-shadow:0 1px 4px #0b2a5b1c;border-top:5px solid var(--navy);transition:transform .12s,box-shadow .12s}
+.card:hover{transform:translateY(-2px);box-shadow:0 8px 22px #0b2a5b26}.card .ic{font-size:30px}.card h3{margin:8px 0 6px;color:var(--navy);font-size:18px}.card p{margin:0 0 14px;color:var(--mut);font-size:14px;flex:1}
+.card .go{font-weight:600;color:var(--blue)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.p-edit{background:#dcf5e6;color:#11703b}.p-view{background:#e1ecff;color:#1d4ed8}.p-none{background:#f0f2f6;color:#8a95a8}.p-admin{background:#fde7d3;color:#a34c00}.p-off{background:#fdecea;color:#b02a1c}
+.form{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}.form label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+input,select{padding:9px 11px;border:1px solid #c9d3e3;border-radius:8px;font:inherit;background:#fff;min-width:0}
+button,.btn{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.15)}button.red{background:var(--red)}button.gray,.btn.gray{background:#64748b}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;background:#f3f6fb;color:var(--mut);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}tr.click{cursor:pointer}tr.click:hover td{background:#f7faff}
+.login{max-width:400px;margin:9vh auto}.login form{flex-direction:column;align-items:stretch}
+.apps{display:grid;gap:14px}.app{border:1px solid var(--line);border-radius:12px;padding:14px 16px}.app h3{margin:0 0 8px;font-size:16px;color:var(--navy)}
+.seg{display:inline-flex;border:1px solid #c9d3e3;border-radius:9px;overflow:hidden}.seg label{display:block;cursor:pointer}.seg input{display:none}
+.seg span{display:block;padding:7px 16px;font-size:14px;border-right:1px solid #c9d3e3;background:#fff}.seg label:last-child span{border-right:0}
+.seg input:checked+span{background:var(--navy);color:#fff}.seg input:checked+span.ed{background:var(--green)}
+.grp{margin:10px 0 4px}.grp h4{margin:6px 0;font-size:13.5px;color:var(--navy)}.grp h4 small a{font-weight:400}
+.ck{display:inline-flex;align-items:center;gap:6px;margin:3px 16px 3px 0;font-size:14px}.ck input{width:17px;height:17px}
+details>summary{cursor:pointer;font-weight:600;color:var(--navy)}.supplyx{margin-top:12px;padding:12px 14px;background:#f7f9fd;border-radius:10px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:800px){.cols{grid-template-columns:1fr}}
+.navt{display:none}
+@media(max-width:760px){
+nav{padding:0 12px}nav b{order:-2;margin-right:auto;font-size:15px}
+.navt{order:-1;display:block;background:transparent;border:1px solid #ffffff59;color:#fff;border-radius:8px;padding:5px 12px;font-size:17px;line-height:1.2;cursor:pointer;margin:8px 0}
+nav>a,nav>.r{display:none}nav.open>a{display:block;width:100%;padding:11px 6px;border-bottom:1px solid #ffffff1a}
+nav.open>.r{display:flex;flex-wrap:wrap;width:100%;margin:0;padding:6px 0 10px}nav.open>.r a{padding:8px 10px}
+main{padding:16px 12px}h1{font-size:22px}h2{font-size:18px}
+.cards{grid-template-columns:1fr;gap:12px}.card{padding:16px 18px}.box{padding:14px}
+.form label{flex:1 1 100%}.form input,.form select,.form button{width:100%}
+.form label.ck{flex-direction:row;align-items:flex-start;gap:8px;color:var(--ink);font-size:14px}.form label.ck input{width:17px;flex:none;margin-top:2px}
+.seg{display:flex;width:100%}.seg label{flex:1}.seg span{padding:9px 4px;text-align:center;font-size:13px}
+.login{margin:5vh auto}.ck{margin-right:10px}table{font-size:13px}
+}
+.log td{font-size:13px;padding:6px 10px}</style></head><body><script>(function(){var m='This is a demo with invented data. Filters that need the server, saving and downloads are switched off.';
+function say(){var t=document.getElementById('dmsg');if(!t){t=document.createElement('div');t.id='dmsg';t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0b2a5b;color:#fff;padding:11px 18px;border-radius:10px;font:600 14px system-ui;z-index:9999;max-width:90vw;box-shadow:0 8px 26px rgba(0,0,0,.3)';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none'},4200)}
+window.demoSay=say;var P=window.DEMO_PICK;
+HTMLFormElement.prototype.requestSubmit=function(){say()};HTMLFormElement.prototype.submit=function(){say()};
+document.addEventListener('change',function(e){if(P&&e.target.tagName==='SELECT'&&P[e.target.options[e.target.selectedIndex].text]){e.stopImmediatePropagation();location.href=P[e.target.options[e.target.selectedIndex].text]}},true);
+document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();say()},true);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#demo"]');if(a){e.preventDefault();say()}},true)})();</script><div style="background:#fff3cd;color:#5c4300;font:600 13px system-ui;text-align:center;padding:7px 12px">Demo: every name and figure on this page is invented</div>
+<nav><b>Demo Dashboards</b><button type="button" class="navt" aria-label="Menu" onclick="this.parentElement.classList.toggle('open')">☰</button><a href="index.html" class="on">Home</a>
+<a href="supply.html">Supply Chain Live Dashboard</a><a href="vendor.html">Payment vs Purchase</a><a href="cpi.html">Procurement vs CPI</a>
+<a href="#demo" class="">👥 Users &amp; access</a>
+<span class="r"><small>demo · admin</small><a href="#demo">My password</a><a href="#demo">Log out</a></span></nav>
+<main><h1>Your dashboards</h1>
+
+<div class="cards"><a class="card" href="supply.html"><div class="ic">🚚</div><h3>Supply Chain Live Dashboard</h3><p>Warehouses, sourcing, dispatch, meat, F&amp;V, catering and camps: entered daily by each department.</p>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill p-edit">Can view and edit</span><span class="go">Open →</span></div></a><a class="card" href="vendor.html"><div class="ic">📊</div><h3>Payment vs Purchase</h3><p>Vendor purchases (GRN), payments, opening balances and liability by buyer, category and week.</p>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill p-edit">Can view and edit</span><span class="go">Open →</span></div></a><a class="card" href="cpi.html"><div class="ic">📈</div><h3>Procurement vs CPI</h3><p>Your purchase prices against the Pakistan Bureau of Statistics CPI, item by item.</p>
+<div style="display:flex;justify-content:space-between;align-items:center"><span class="pill p-edit">Can view and edit</span><span class="go">Open →</span></div></a></div>
+</main></body></html>

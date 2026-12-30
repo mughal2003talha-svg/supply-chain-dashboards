@@ -1,0 +1,829 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Procurement vs CPI</title><style>
+*{box-sizing:border-box}html,body{margin:0}body{font:14px/1.5 Inter,'Segoe UI',system-ui,Arial,sans-serif;color:#0F172A;background:#F3F6FB}
+.f-layout{display:flex;min-height:100vh}
+.f-side{width:300px;flex:0 0 300px;padding:18px 18px 40px;background:#F0F2F6;overflow-y:auto;max-height:100vh;position:sticky;top:0}
+.f-side.hide{display:none}
+.f-main{flex:1;min-width:0}
+.f-top{position:sticky;top:0;z-index:30;background:rgba(243,246,251,.92);backdrop-filter:blur(6px);display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 22px;border-bottom:1px solid #E2E8F0}
+.f-top a{color:#475569;text-decoration:none;font-weight:600;padding:6px 11px;border-radius:9px;font-size:13.5px}.f-top a:hover{background:#E8EEF8}.f-top a.on{background:#fff;color:#1E3A8A;box-shadow:0 1px 4px rgba(15,23,42,.12)}
+.f-top .f-sbt{border:1px solid #CBD5E1;background:#fff;border-radius:8px;padding:4px 9px;cursor:pointer;font-size:13px}
+.block-container{padding:18px 26px 60px;max-width:1500px;margin:auto}
+h1,h2,h3,h4{margin:.6em 0 .35em}
+.f-md p{margin:.35em 0}.f-md ul,.f-md ol{margin:.3em 0 .3em 1.2em;padding:0}.f-md code,.f-cap code{background:#EEF2F7;padding:0 4px;border-radius:4px}
+.f-cap{color:#64748B;font-size:12.5px;margin:.2em 0 .5em}.f-cap p{margin:.15em 0}
+.f-cols{display:grid;gap:14px;align-items:start;margin:.2em 0}.f-col{min-width:0}
+.f-navs{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}.f-sbtl,.f-back{display:none}
+@media(max-width:900px){
+.f-cols{grid-template-columns:1fr !important}
+.f-side,.f-side.hide{display:block;position:fixed;top:0;left:0;bottom:0;z-index:150;width:min(88vw,340px);flex:none;max-height:none;height:100%;
+ transform:translateX(-105%);transition:transform .22s ease;box-shadow:0 0 40px rgba(15,23,42,.35);padding:14px 14px 60px}
+body.f-drawer .f-side{transform:none}body.f-drawer .f-back{display:block;position:fixed;inset:0;z-index:140;background:rgba(15,23,42,.45)}
+.f-top{padding:6px 10px;flex-wrap:nowrap;gap:8px}.f-top .f-sbt{flex:none;padding:6px 10px;font-weight:600}.f-sbtl{display:inline}
+.f-navs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.f-navs::-webkit-scrollbar{display:none}.f-navs a{white-space:nowrap;flex:none}
+.block-container{padding:12px 12px 50px}h1{font-size:22px}h2{font-size:19px}
+.f-pop-b{max-width:calc(100vw - 24px);min-width:0;width:calc(100vw - 24px)}.f-msm{min-width:0}
+.f-card{padding:12px}.f-tbl th,.f-tbl td{padding:5px 7px}.f-fsb{opacity:.85}
+.block-container .hero{padding:14px 16px !important;border-radius:14px !important;margin-bottom:.7rem !important}
+.block-container .hero-title{font-size:1.2rem !important;line-height:1.25}.block-container .hero-sub{font-size:.78rem !important;line-height:1.4}
+.block-container .chips{gap:.3rem !important;margin-top:.55rem !important}.block-container .chip{font-size:.7rem !important;padding:.12rem .5rem !important}
+.block-container .kpi-grid{gap:.55rem !important}.block-container .kpi{padding:.7rem .75rem !important}
+}
+.f-hscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.f-card{background:#fff;border:1px solid #E6ECF5;border-radius:16px;padding:14px 16px;margin:.5em 0;box-shadow:0 2px 10px rgba(15,23,42,.045)}
+.f-w{margin:.25em 0 .7em}.f-lab{font-size:13px;color:#334155;margin-bottom:4px;font-weight:500}.f-help{color:#94A3B8;cursor:help}
+.f-hint{font-size:11px;color:#94A3B8;margin-top:2px}
+select,input[type=text],input[type=password],input[type=number],input[type=date],input[type=search]{width:100%;padding:7px 9px;border:1px solid #CBD5E1;border-radius:9px;background:#fff;font:inherit;color:#0F172A;min-height:36px}
+.f-pair{display:flex;gap:6px;align-items:center}.f-pair>*{flex:1;min-width:0}.f-pair span{flex:0 0 auto;color:#64748B;font-size:12px}
+.f-sl{display:flex;gap:10px;align-items:center}.f-sl input{flex:1}.f-sl output{min-width:34px;font-weight:600;text-align:right}
+.f-radio{display:flex;flex-direction:column;gap:4px}.f-radio.h{flex-direction:row;flex-wrap:wrap;gap:6px 14px}
+.f-ro,.f-ck{display:flex;align-items:center;gap:7px;cursor:pointer}.f-ck{margin:.3em 0 .6em}.f-ro input,.f-ck input{width:16px;height:16px;accent-color:#1E3A8A;flex:0 0 auto}
+.f-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;color:#0F172A;
+font:inherit;font-weight:600;cursor:pointer;text-decoration:none;margin:.2em 0;min-height:36px;width:100%}
+.f-btn:hover{border-color:#1E3A8A;color:#1E3A8A}.f-btn:disabled,.f-dis{opacity:.45;cursor:not-allowed}.f-primary{background:#1E3A8A;border-color:#1E3A8A;color:#fff}.f-primary:hover{color:#fff;filter:brightness(1.15)}
+.f-small{min-height:28px;padding:3px 10px;width:auto;font-size:12px}
+.f-alert{display:flex;gap:10px;padding:10px 14px;border-radius:10px;margin:.5em 0;font-size:13.5px}.f-alert p{margin:0}.f-ic{flex:0 0 auto}
+.f-info{background:#EFF6FF;color:#1E3A8A}.f-warning{background:#FFFBEB;color:#92400E}.f-error{background:#FEF2F2;color:#991B1B}.f-success{background:#ECFDF5;color:#065F46}
+.f-code{background:#0F172A;color:#E2E8F0;padding:10px 12px;border-radius:10px;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:420px;overflow:auto}
+details.f-exp{background:#fff;border:1px solid #E2E8F0;border-radius:12px;margin:.5em 0}details.f-exp>summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none}
+details.f-exp>summary:before{content:"▸ ";color:#64748B}details.f-exp[open]>summary:before{content:"▾ "}.f-exp-b{padding:2px 14px 12px}
+details.f-pop{position:relative;display:inline-block;width:100%}details.f-pop>summary{list-style:none}.f-pop-b{position:absolute;right:0;z-index:40;background:#fff;border:1px solid #CBD5E1;border-radius:12px;padding:10px 12px;min-width:300px;box-shadow:0 12px 30px rgba(15,23,42,.18)}
+details.f-ms{position:relative}details.f-ms>summary{list-style:none;cursor:pointer;border:1px solid #CBD5E1;border-radius:9px;background:#fff;padding:5px 8px;min-height:36px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+details.f-ms>summary:after{content:"▾";margin-left:auto;color:#64748B;padding-left:6px}.f-chip{background:#1E3A8A;color:#fff !important;border-radius:6px;padding:1px 7px;font-size:12px}.f-ph{color:#94A3B8}
+.f-msm{position:absolute;left:0;right:0;z-index:45;background:#fff;border:1px solid #CBD5E1;border-radius:10px;margin-top:4px;padding:8px;box-shadow:0 12px 30px rgba(15,23,42,.18);min-width:240px}
+.f-msa{display:flex;gap:12px;align-items:center;margin:6px 0;font-size:12px}.f-msa a{color:#1D4ED8}.f-msa button{margin-left:auto}
+.f-msl{max-height:280px;overflow:auto}.f-msi{display:flex;gap:7px;align-items:flex-start;padding:3px 2px;cursor:pointer;color:#0F172A !important}.f-msi:hover{background:#F1F5F9}.f-msi input{margin-top:3px}.f-msi span{color:#0F172A !important}
+.f-up input[type=file]{width:100%;padding:8px;border:1px dashed #94A3B8;border-radius:10px;background:#F8FAFC}.f-file{display:flex;align-items:center;gap:6px;font-size:12.5px;margin-top:4px;color:#0F172A !important}
+.f-file small{color:#64748B}.f-x{margin-left:auto;border:0;background:#FEE2E2;color:#991B1B;border-radius:6px;cursor:pointer;padding:1px 7px}
+.f-tblwrap{overflow:auto;border:1px solid #E6ECF5;border-radius:12px;background:#fff;margin:.3em 0}
+table.f-tbl{border-collapse:collapse;font-size:12.5px;width:100%}.f-tbl th{position:sticky;top:0;background:#F1F5F9;z-index:2;text-align:left;font-weight:600;color:#334155;white-space:nowrap}
+.f-tbl th,.f-tbl td{padding:5px 9px;border-bottom:1px solid #EEF2F7}.f-tbl td{white-space:nowrap}.f-tbl tbody tr:hover td{background:#F8FAFC}
+.f-tblwrap[data-sel] tbody tr{cursor:pointer}.f-tblwrap[data-sel] tbody tr:hover td{background:#E0EAFF}
+.f-ed input,.f-ed select{min-height:28px;padding:3px 6px;font-size:12.5px;min-width:160px}
+.f-chart{background:#fff;border-radius:12px;margin:.3em 0}
+.f-prog{height:8px;background:#E2E8F0;border-radius:6px;overflow:hidden}.f-progbar{height:100%;background:#1E3A8A}
+.f-tabbar{display:flex;gap:4px;background:#E8EEF8;padding:4px;border-radius:12px;margin:.4em 0}.f-tabh{border:0;background:none;padding:7px 14px;border-radius:9px;font:inherit;font-weight:600;color:#475569;cursor:pointer}
+.f-tabh.on{background:#fff;color:#1E3A8A}.f-tab{display:none}.f-tab.on{display:block}
+.f-fswrap{position:relative}.f-fsb{position:absolute;right:6px;top:6px;z-index:5;border:1px solid #CBD5E1;background:#fff;border-radius:7px;font-size:12px;padding:1px 7px;cursor:pointer;opacity:.0;transition:opacity .15s}
+.f-fswrap:hover .f-fsb{opacity:.9}.f-full{position:fixed !important;inset:12px;z-index:200;max-height:none !important;height:auto !important;box-shadow:0 0 0 100vmax rgba(15,23,42,.55)}
+.f-badge{font-size:13px;line-height:1.55;padding:9px 11px;border-radius:9px;background:#fff;margin-bottom:12px;border:1px solid #E2E8F0}.f-badge,.f-badge *{color:#16233b !important}.f-badge a{color:#1d4ed8 !important;text-decoration:none}
+.f-toast{position:fixed;right:18px;bottom:18px;z-index:300;background:#0F172A;color:#fff;padding:10px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:ft 5s forwards}
+@keyframes ft{0%,85%{opacity:1}100%{opacity:0;visibility:hidden}}
+body.f-busy:after{content:"";position:fixed;inset:0;background:rgba(255,255,255,.35);cursor:progress;z-index:500}
+body.f-busy:before{content:"Working…";position:fixed;top:12px;right:16px;z-index:501;background:#1E3A8A;color:#fff;padding:6px 14px;border-radius:999px;font-weight:600;font-size:13px}
+.f-side select,.f-side input,.f-side option,.f-side details.f-ms>summary,.f-side .f-msm,.f-side .f-msm *,.f-side .f-pop-b,.f-side .f-pop-b *,.f-side .f-sl output{color:#0F172A !important}
+.f-side .f-sl output{color:inherit !important}.f-side .f-ph{color:#64748B !important}.f-side .f-chip{color:#fff !important}.f-side .f-alert *{color:inherit !important}
+.f-side .f-info *{color:#1E3A8A !important}.f-side .f-warning *{color:#92400E !important}.f-side .f-error *{color:#991B1B !important}.f-side .f-success *{color:#065F46 !important}
+.f-side .f-btn{color:#0F172A !important}.f-side .f-primary{color:#fff !important}.f-side details.f-exp{background:rgba(255,255,255,.06);border-color:rgba(148,163,184,.35)}
+.f-err{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D;padding:12px 16px;border-radius:12px;margin:1em 0}.f-err pre{white-space:pre-wrap;font-size:12px}
+</style></head><body class="stApp"><script>(function(){var m='This is a demo with invented data. Filters that need the server, saving and downloads are switched off.';
+function say(){var t=document.getElementById('dmsg');if(!t){t=document.createElement('div');t.id='dmsg';t.style.cssText='position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0b2a5b;color:#fff;padding:11px 18px;border-radius:10px;font:600 14px system-ui;z-index:9999;max-width:90vw;box-shadow:0 8px 26px rgba(0,0,0,.3)';document.body.appendChild(t)}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(function(){t.style.display='none'},4200)}
+window.demoSay=say;var P=window.DEMO_PICK;
+HTMLFormElement.prototype.requestSubmit=function(){say()};HTMLFormElement.prototype.submit=function(){say()};
+document.addEventListener('change',function(e){if(P&&e.target.tagName==='SELECT'&&P[e.target.options[e.target.selectedIndex].text]){e.stopImmediatePropagation();location.href=P[e.target.options[e.target.selectedIndex].text]}},true);
+document.addEventListener('submit',function(e){e.preventDefault();e.stopImmediatePropagation();say()},true);
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href="#demo"]');if(a){e.preventDefault();say()}},true)})();</script><div style="background:#fff3cd;color:#5c4300;font:600 13px system-ui;text-align:center;padding:7px 12px">Demo: every name and figure on this page is invented</div>
+<form id="ff" method="post" enctype="multipart/form-data" action="cpi-mapping-and-units.html" autocomplete="off">
+<button type="submit" name="__click" value="" style="display:none" aria-hidden="true"></button><input type="hidden" name="__changed"><input type="hidden" name="__sel">
+<div class="f-layout"><section class="f-side" data-testid="stSidebar"><div class="f-badge">Signed in as <b>demo</b> · admin<br>✏ Can view and edit<br><a href="index.html">⌂ All dashboards</a> &nbsp;·&nbsp; <a href="#demo">Log out</a></div><div class="f-md">
+    <div class="side-brand"><div class="side-logo">📈</div>
+    <div><div class="side-title">Procurement × CPI</div><div class="side-sub">Price intelligence</div></div></div>
+    </div><div class="f-md"><div class="side-sec">Filters</div></div><div class="f-w"><div class="f-lab">Company</div><details class="f-ms" data-w="we98a6d12ab82"><summary><span class="f-ph">All companies</span></summary><div class="f-msm"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="we98a6d12ab82" value="0" data-w="we98a6d12ab82" data-auto="0"><span>Company 1</span></label><label class="f-msi"><input type="checkbox" name="we98a6d12ab82" value="1" data-w="we98a6d12ab82" data-auto="0"><span>Company 2</span></label><label class="f-msi"><input type="checkbox" name="we98a6d12ab82" value="2" data-w="we98a6d12ab82" data-auto="0"><span>Company 3</span></label></div></div></details></div><div class="f-w"><div class="f-lab">Domain</div><details class="f-ms" data-w="wf247fa3df061"><summary><span class="f-ph">All domains</span></summary><div class="f-msm"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="wf247fa3df061" value="0" data-w="wf247fa3df061" data-auto="0"><span>Demo Domain A</span></label><label class="f-msi"><input type="checkbox" name="wf247fa3df061" value="1" data-w="wf247fa3df061" data-auto="0"><span>Demo Domain B</span></label></div></div></details></div><div class="f-w"><div class="f-lab">Store</div><details class="f-ms" data-w="w1a94ce6ad4d9"><summary><span class="f-ph">All stores</span></summary><div class="f-msm"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="w1a94ce6ad4d9" value="0" data-w="w1a94ce6ad4d9" data-auto="0"><span>Store 1</span></label><label class="f-msi"><input type="checkbox" name="w1a94ce6ad4d9" value="1" data-w="w1a94ce6ad4d9" data-auto="0"><span>Store 2</span></label><label class="f-msi"><input type="checkbox" name="w1a94ce6ad4d9" value="2" data-w="w1a94ce6ad4d9" data-auto="0"><span>Store 3</span></label><label class="f-msi"><input type="checkbox" name="w1a94ce6ad4d9" value="3" data-w="w1a94ce6ad4d9" data-auto="0"><span>Store 4</span></label><label class="f-msi"><input type="checkbox" name="w1a94ce6ad4d9" value="4" data-w="w1a94ce6ad4d9" data-auto="0"><span>Store 5</span></label></div></div></details></div><div class="f-w"><div class="f-lab">Vendor <span class="f-help" title="Only purchases from these vendors. Indices and charts are recalculated from their lines alone.">ⓘ</span></div><details class="f-ms" data-w="w513f62006b2c"><summary><span class="f-ph">All vendors</span></summary><div class="f-msm"><input class="f-msq" type="search" placeholder="Search…" autocomplete="off"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="0" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 01</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="1" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 02</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="2" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 03</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="3" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 04</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="4" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 05</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="5" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 06</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="6" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 07</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="7" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 08</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="8" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 09</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="9" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 10</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="10" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 11</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="11" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 12</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="12" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 13</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="13" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 14</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="14" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 15</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="15" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 16</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="16" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 17</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="17" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 18</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="18" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 19</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="19" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 20</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="20" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 21</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="21" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 22</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="22" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 23</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="23" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 24</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="24" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 25</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="25" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 26</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="26" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 27</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="27" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 28</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="28" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 29</span></label><label class="f-msi"><input type="checkbox" name="w513f62006b2c" value="29" data-w="w513f62006b2c" data-auto="0"><span>DEMO VENDOR 30</span></label></div></div></details></div><div class="f-md"><div class="side-sec">Calculation</div></div><div class="f-w"><div class="f-lab">Amount basis</div><div class="f-radio h"><label class="f-ro on"><input type="radio" name="w9f98231c9b4d" value="0" data-w="w9f98231c9b4d" checked><span>Excl. sales tax</span></label><label class="f-ro"><input type="radio" name="w9f98231c9b4d" value="1" data-w="w9f98231c9b4d"><span>Net (incl. tax)</span></label></div></div><label class="f-ck"><input type="checkbox" name="w06461f570725" value="1" data-w="w06461f570725" checked><span>Exclude partial month (Nov-2026, to 27 Nov)</span></label><div class="f-w"><div class="f-lab">Outlier guard (max price jump vs item norm) <span class="f-help" title="Drops purchase lines whose unit price is more than k× above or below the item&#x27;s own median price in that year (unit-of-measure slips, keying errors).">ⓘ</span></div><select name="wbb39121dfa6b" data-w="wbb39121dfa6b"><option value="0">Off</option><option value="1">1.5</option><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option><option value="6">10</option></select></div><div class="f-md"><div class="side-sec">Mapping quality</div></div><label class="f-ck"><input type="checkbox" name="w2759976a2329" value="1" data-w="w2759976a2329" checked><span>Exclude suspicious mappings (0) <span class="f-help" title="ERP items whose price is far from the other items in the same sub-group (e.g. olive oil inside cooking oil). See &#x27;Mapping &amp; Units&#x27; tab.">ⓘ</span></span></label><div class="f-w"><div class="f-lab">Also exclude ERP items</div><details class="f-ms" data-w="w16492355b3b9"><summary><span class="f-ph">None</span></summary><div class="f-msm"><input class="f-msq" type="search" placeholder="Search…" autocomplete="off"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="0" data-w="w16492355b3b9" data-auto="0"><span>APPLE</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="1" data-w="w16492355b3b9" data-auto="0"><span>ATTA CHAKKI</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="2" data-w="w16492355b3b9" data-auto="0"><span>ATTA FINE</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="3" data-w="w16492355b3b9" data-auto="0"><span>BANANA</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="4" data-w="w16492355b3b9" data-auto="0"><span>BEEF BONELESS</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="5" data-w="w16492355b3b9" data-auto="0"><span>BEEF MINCE</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="6" data-w="w16492355b3b9" data-auto="0"><span>CHICKEN BONELESS</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="7" data-w="w16492355b3b9" data-auto="0"><span>CHICKEN WHOLE</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="8" data-w="w16492355b3b9" data-auto="0"><span>COOKING OIL 16LTR</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="9" data-w="w16492355b3b9" data-auto="0"><span>COOKING OIL 5LTR</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="10" data-w="w16492355b3b9" data-auto="0"><span>DAL CHANA</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="11" data-w="w16492355b3b9" data-auto="0"><span>DAL MASH</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="12" data-w="w16492355b3b9" data-auto="0"><span>DAL MOONG</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="13" data-w="w16492355b3b9" data-auto="0"><span>EGGS TRAY</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="14" data-w="w16492355b3b9" data-auto="0"><span>FISH FILLET</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="15" data-w="w16492355b3b9" data-auto="0"><span>MILK FRESH 1LTR</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="16" data-w="w16492355b3b9" data-auto="0"><span>MUTTON LEG</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="17" data-w="w16492355b3b9" data-auto="0"><span>ONION</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="18" data-w="w16492355b3b9" data-auto="0"><span>ORANGE</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="19" data-w="w16492355b3b9" data-auto="0"><span>POTATO</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="20" data-w="w16492355b3b9" data-auto="0"><span>RED CHILLI POWDER</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="21" data-w="w16492355b3b9" data-auto="0"><span>RICE BASMATI</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="22" data-w="w16492355b3b9" data-auto="0"><span>RICE SELLA</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="23" data-w="w16492355b3b9" data-auto="0"><span>SUGAR WHITE</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="24" data-w="w16492355b3b9" data-auto="0"><span>TEA BLACK</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="25" data-w="w16492355b3b9" data-auto="0"><span>TOMATO</span></label><label class="f-msi"><input type="checkbox" name="w16492355b3b9" value="26" data-w="w16492355b3b9" data-auto="0"><span>TURMERIC POWDER</span></label></div></div></details></div><div class="f-md"><div class="side-sec">Base period</div></div><div class="f-w"><div class="f-lab">Min. base-year months with purchases <span class="f-help" title="A series needs at least this many months of purchases in FY2015-16 to be based there.">ⓘ</span></div><div class="f-sl"><input type="range" name="w40d6931f17da" data-w="w40d6931f17da" min="1" max="12" step="1" value="3" oninput="this.nextElementSibling.textContent=this.value"><output>3</output></div></div><label class="f-ck"><input type="checkbox" name="w2adc81481df8" value="1" data-w="w2adc81481df8" checked><span>Otherwise re-base to first 12 months <span class="f-help" title="For items first bought after Jun-2016 (or too sparsely), use their first 12 months as 100 and re-base the CPI the same way.">ⓘ</span></span></label><div class="f-md"><div class="side-sec">Display</div></div><div class="f-w"><div class="f-lab">Period shown</div><div class="f-pair"><select name="w5c0c764a9f84:0" data-w="w5c0c764a9f84"><option value="0" selected>Jul-15</option><option value="1">Aug-15</option><option value="2">Sep-15</option><option value="3">Oct-15</option><option value="4">Nov-15</option><option value="5">Dec-15</option><option value="6">Jan-16</option><option value="7">Feb-16</option><option value="8">Mar-16</option><option value="9">Apr-16</option><option value="10">May-16</option><option value="11">Jun-16</option><option value="12">Jul-16</option><option value="13">Aug-16</option><option value="14">Sep-16</option><option value="15">Oct-16</option><option value="16">Nov-16</option><option value="17">Dec-16</option><option value="18">Jan-17</option><option value="19">Feb-17</option><option value="20">Mar-17</option><option value="21">Apr-17</option><option value="22">May-17</option><option value="23">Jun-17</option><option value="24">Jul-17</option><option value="25">Aug-17</option><option value="26">Sep-17</option><option value="27">Oct-17</option><option value="28">Nov-17</option><option value="29">Dec-17</option><option value="30">Jan-18</option><option value="31">Feb-18</option><option value="32">Mar-18</option><option value="33">Apr-18</option><option value="34">May-18</option><option value="35">Jun-18</option><option value="36">Jul-18</option><option value="37">Aug-18</option><option value="38">Sep-18</option><option value="39">Oct-18</option><option value="40">Nov-18</option><option value="41">Dec-18</option><option value="42">Jan-19</option><option value="43">Feb-19</option><option value="44">Mar-19</option><option value="45">Apr-19</option><option value="46">May-19</option><option value="47">Jun-19</option><option value="48">Jul-19</option><option value="49">Aug-19</option><option value="50">Sep-19</option><option value="51">Oct-19</option><option value="52">Nov-19</option><option value="53">Dec-19</option><option value="54">Jan-20</option><option value="55">Feb-20</option><option value="56">Mar-20</option><option value="57">Apr-20</option><option value="58">May-20</option><option value="59">Jun-20</option><option value="60">Jul-20</option><option value="61">Aug-20</option><option value="62">Sep-20</option><option value="63">Oct-20</option><option value="64">Nov-20</option><option value="65">Dec-20</option><option value="66">Jan-21</option><option value="67">Feb-21</option><option value="68">Mar-21</option><option value="69">Apr-21</option><option value="70">May-21</option><option value="71">Jun-21</option><option value="72">Jul-21</option><option value="73">Aug-21</option><option value="74">Sep-21</option><option value="75">Oct-21</option><option value="76">Nov-21</option><option value="77">Dec-21</option><option value="78">Jan-22</option><option value="79">Feb-22</option><option value="80">Mar-22</option><option value="81">Apr-22</option><option value="82">May-22</option><option value="83">Jun-22</option><option value="84">Jul-22</option><option value="85">Aug-22</option><option value="86">Sep-22</option><option value="87">Oct-22</option><option value="88">Nov-22</option><option value="89">Dec-22</option><option value="90">Jan-23</option><option value="91">Feb-23</option><option value="92">Mar-23</option><option value="93">Apr-23</option><option value="94">May-23</option><option value="95">Jun-23</option><option value="96">Jul-23</option><option value="97">Aug-23</option><option value="98">Sep-23</option><option value="99">Oct-23</option><option value="100">Nov-23</option><option value="101">Dec-23</option><option value="102">Jan-24</option><option value="103">Feb-24</option><option value="104">Mar-24</option><option value="105">Apr-24</option><option value="106">May-24</option><option value="107">Jun-24</option><option value="108">Jul-24</option><option value="109">Aug-24</option><option value="110">Sep-24</option><option value="111">Oct-24</option><option value="112">Nov-24</option><option value="113">Dec-24</option><option value="114">Jan-25</option><option value="115">Feb-25</option><option value="116">Mar-25</option><option value="117">Apr-25</option><option value="118">May-25</option><option value="119">Jun-25</option><option value="120">Jul-25</option><option value="121">Aug-25</option><option value="122">Sep-25</option><option value="123">Oct-25</option><option value="124">Nov-25</option><option value="125">Dec-25</option><option value="126">Jan-26</option><option value="127">Feb-26</option><option value="128">Mar-26</option><option value="129">Apr-26</option><option value="130">May-26</option><option value="131">Jun-26</option><option value="132">Jul-26</option><option value="133">Aug-26</option><option value="134">Sep-26</option><option value="135">Oct-26</option></select><span>to</span><select name="w5c0c764a9f84:1" data-w="w5c0c764a9f84"><option value="0">Jul-15</option><option value="1">Aug-15</option><option value="2">Sep-15</option><option value="3">Oct-15</option><option value="4">Nov-15</option><option value="5">Dec-15</option><option value="6">Jan-16</option><option value="7">Feb-16</option><option value="8">Mar-16</option><option value="9">Apr-16</option><option value="10">May-16</option><option value="11">Jun-16</option><option value="12">Jul-16</option><option value="13">Aug-16</option><option value="14">Sep-16</option><option value="15">Oct-16</option><option value="16">Nov-16</option><option value="17">Dec-16</option><option value="18">Jan-17</option><option value="19">Feb-17</option><option value="20">Mar-17</option><option value="21">Apr-17</option><option value="22">May-17</option><option value="23">Jun-17</option><option value="24">Jul-17</option><option value="25">Aug-17</option><option value="26">Sep-17</option><option value="27">Oct-17</option><option value="28">Nov-17</option><option value="29">Dec-17</option><option value="30">Jan-18</option><option value="31">Feb-18</option><option value="32">Mar-18</option><option value="33">Apr-18</option><option value="34">May-18</option><option value="35">Jun-18</option><option value="36">Jul-18</option><option value="37">Aug-18</option><option value="38">Sep-18</option><option value="39">Oct-18</option><option value="40">Nov-18</option><option value="41">Dec-18</option><option value="42">Jan-19</option><option value="43">Feb-19</option><option value="44">Mar-19</option><option value="45">Apr-19</option><option value="46">May-19</option><option value="47">Jun-19</option><option value="48">Jul-19</option><option value="49">Aug-19</option><option value="50">Sep-19</option><option value="51">Oct-19</option><option value="52">Nov-19</option><option value="53">Dec-19</option><option value="54">Jan-20</option><option value="55">Feb-20</option><option value="56">Mar-20</option><option value="57">Apr-20</option><option value="58">May-20</option><option value="59">Jun-20</option><option value="60">Jul-20</option><option value="61">Aug-20</option><option value="62">Sep-20</option><option value="63">Oct-20</option><option value="64">Nov-20</option><option value="65">Dec-20</option><option value="66">Jan-21</option><option value="67">Feb-21</option><option value="68">Mar-21</option><option value="69">Apr-21</option><option value="70">May-21</option><option value="71">Jun-21</option><option value="72">Jul-21</option><option value="73">Aug-21</option><option value="74">Sep-21</option><option value="75">Oct-21</option><option value="76">Nov-21</option><option value="77">Dec-21</option><option value="78">Jan-22</option><option value="79">Feb-22</option><option value="80">Mar-22</option><option value="81">Apr-22</option><option value="82">May-22</option><option value="83">Jun-22</option><option value="84">Jul-22</option><option value="85">Aug-22</option><option value="86">Sep-22</option><option value="87">Oct-22</option><option value="88">Nov-22</option><option value="89">Dec-22</option><option value="90">Jan-23</option><option value="91">Feb-23</option><option value="92">Mar-23</option><option value="93">Apr-23</option><option value="94">May-23</option><option value="95">Jun-23</option><option value="96">Jul-23</option><option value="97">Aug-23</option><option value="98">Sep-23</option><option value="99">Oct-23</option><option value="100">Nov-23</option><option value="101">Dec-23</option><option value="102">Jan-24</option><option value="103">Feb-24</option><option value="104">Mar-24</option><option value="105">Apr-24</option><option value="106">May-24</option><option value="107">Jun-24</option><option value="108">Jul-24</option><option value="109">Aug-24</option><option value="110">Sep-24</option><option value="111">Oct-24</option><option value="112">Nov-24</option><option value="113">Dec-24</option><option value="114">Jan-25</option><option value="115">Feb-25</option><option value="116">Mar-25</option><option value="117">Apr-25</option><option value="118">May-25</option><option value="119">Jun-25</option><option value="120">Jul-25</option><option value="121">Aug-25</option><option value="122">Sep-25</option><option value="123">Oct-25</option><option value="124">Nov-25</option><option value="125">Dec-25</option><option value="126">Jan-26</option><option value="127">Feb-26</option><option value="128">Mar-26</option><option value="129">Apr-26</option><option value="130">May-26</option><option value="131">Jun-26</option><option value="132">Jul-26</option><option value="133">Aug-26</option><option value="134">Sep-26</option><option value="135" selected>Oct-26</option></select></div></div><div class="f-w"><div class="f-lab">Smoothing (charts)</div><select name="wea6f907206b4" data-w="wea6f907206b4"><option value="0" selected>None</option><option value="1">3-month average</option><option value="2">6-month average</option><option value="3">12-month average</option></select></div><div class="f-md"><div class="side-sec">CPI index data</div></div><div class="f-w f-up" data-testid="stFileUploaderDropzone"><div class="f-lab">Upload CPI index file (.xlsx / .csv) <span class="f-help" title="It is SAVED and used for everyone until a new file is uploaded or fetched from PBS. The previous CPI data is kept and can be restored on the “CPI Data (PBS)” page.">ⓘ</span></div><input type="file" name="w162e6af74067" data-w="w162e6af74067" accept=".xlsx,.csv"></div><label class="f-ck"><input type="checkbox" name="w66f05ee3b102" value="1" data-w="w66f05ee3b102" checked><span>CPI values are on PBS 2015-16 = 100 base <span class="f-help" title="PBS publishes on 2015-16 = 100. Because PBS commodity indices only start in 2018, the FY2015-16 average is taken as 100 as published. Untick for a file on another base that covers FY2015-16.">ⓘ</span></span></label><div class="f-alert f-success" data-testid="stAlert"><span class="f-ic">✅</span><div><p>CPI loaded: 15 series, 137 months</p></div></div></section>
+<div class="f-back"></div><main class="f-main"><div class="f-top"><button type="button" class="f-sbt" title="Show / hide the side panel">☰<span class="f-sbtl"> Filters</span></button><div class="f-navs"><a href="cpi.html" class="">Overview</a><a href="cpi-month-over-month.html" class="">Month over Month</a><a href="cpi-same-month-by-year.html" class="">Same Month by Year</a><a href="cpi-management-report.html" class="">Management Report</a><a href="cpi-category-report.html" class="">Category Report</a><a href="cpi-compare-studio.html" class="">Compare Studio</a><a href="cpi-base-vs-current-rate.html" class="">Base vs Current Rate</a><a href="cpi-workings.html" class="">Workings</a><a href="cpi-data-view.html" class="">Data View</a><a href="cpi-mapping-and-units.html" class="on">Mapping &amp; Units</a><a href="cpi-cpi-data.html" class="">CPI Data (PBS)</a><a href="cpi-update-erp-data.html" class="">Update ERP Data</a></div></div>
+<div class="block-container"><div class="f-md">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+html, body, [class*="css"], .stApp { font-family: 'Inter', 'Segoe UI', sans-serif; }
+.stApp { background: #F3F6FB; }
+.block-container { padding-top: 1.1rem; padding-bottom: 3rem; max-width: 1500px; }
+#MainMenu, footer { visibility: hidden; }
+header[data-testid="stHeader"] { background: transparent; }
+h1, h2, h3, h4 { color: #0F172A; letter-spacing: -0.02em; font-weight: 700; }
+
+/* ---------- sidebar */
+section[data-testid="stSidebar"] { background: linear-gradient(185deg, #0A1428 0%, #10224A 55%, #153061 100%); }
+section[data-testid="stSidebar"] * { color: #E2E8F0; }
+section[data-testid="stSidebar"] h2, section[data-testid="stSidebar"] h3 { color: #FFFFFF !important; }
+section[data-testid="stSidebar"] hr { border-color: rgba(148,163,184,.25); }
+section[data-testid="stSidebar"] [data-baseweb="select"] *, section[data-testid="stSidebar"] input { color: #0F172A !important; }
+section[data-testid="stSidebar"] [data-baseweb="tag"] * { color: #FFFFFF !important; }
+section[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * { color: #0F172A !important; }
+section[data-testid="stSidebar"] [data-testid="stAlert"] * { color: #0F172A !important; }
+section[data-testid="stSidebar"] .stCaption, section[data-testid="stSidebar"] small { color: #94A3B8 !important; }
+.side-brand { display:flex; align-items:center; gap:.65rem; padding:.2rem 0 .9rem 0; }
+.side-logo { width:38px; height:38px; border-radius:11px; background:linear-gradient(135deg,#38BDF8,#6366F1);
+             display:flex; align-items:center; justify-content:center; font-size:1.2rem; box-shadow:0 4px 14px rgba(56,189,248,.35); }
+.side-title { font-weight:800; font-size:1.02rem; color:#fff; line-height:1.1; }
+.side-sub { font-size:.72rem; color:#94A3B8; letter-spacing:.04em; text-transform:uppercase; }
+.side-sec { font-size:.72rem; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#7DD3FC;
+            margin:1.0rem 0 .1rem 0; }
+
+/* ---------- hero */
+.hero { position:relative; overflow:hidden; background: linear-gradient(120deg,#0B1B3F 0%,#1E3A8A 55%,#0E7490 120%);
+        color:#fff; padding:1.45rem 1.7rem; border-radius:18px; margin-bottom:1rem;
+        box-shadow:0 10px 30px rgba(15,23,42,.18); }
+.hero:before { content:""; position:absolute; right:-80px; top:-90px; width:340px; height:340px; border-radius:50%;
+               background: radial-gradient(circle, rgba(56,189,248,.35), rgba(56,189,248,0) 68%); }
+.hero:after { content:""; position:absolute; left:42%; bottom:-120px; width:300px; height:300px; border-radius:50%;
+              background: radial-gradient(circle, rgba(99,102,241,.30), rgba(99,102,241,0) 70%); }
+.hero-eyebrow { font-size:.72rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#7DD3FC; }
+.hero-title { font-size:1.75rem; font-weight:800; margin:.15rem 0 .1rem 0; color:#fff; letter-spacing:-.02em; }
+.hero-sub { font-size:.9rem; color:#CBD5E1; max-width:900px; }
+.chips { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.85rem; position:relative; z-index:2; }
+.chip { background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); padding:.22rem .7rem;
+        border-radius:999px; font-size:.78rem; color:#E2E8F0; backdrop-filter: blur(4px); }
+.chip b { color:#fff; }
+
+/* ---------- KPI cards */
+.kpi-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:.9rem; margin:.2rem 0 1.1rem 0; }
+@media (max-width:1150px){ .kpi-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.kpi { background:#fff; border:1px solid #E6ECF5; border-radius:16px; padding:1rem 1.1rem .95rem 1.1rem;
+       box-shadow:0 2px 10px rgba(15,23,42,.05); position:relative; overflow:hidden; }
+.kpi:before { content:""; position:absolute; left:0; top:0; right:0; height:4px; background:linear-gradient(90deg,#1E3A8A,#38BDF8); }
+.kpi.good:before { background:linear-gradient(90deg,#0D9488,#34D399); }
+.kpi.warn:before { background:linear-gradient(90deg,#E11D48,#FB923C); }
+.kpi.amber:before { background:linear-gradient(90deg,#D97706,#FBBF24); }
+.kpi-label { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:#64748B; }
+.kpi-value { font-size:1.7rem; font-weight:800; color:#0F172A; line-height:1.15; margin:.28rem 0 .2rem 0;
+             font-variant-numeric:tabular-nums; letter-spacing:-.02em; }
+.kpi-sub { font-size:.8rem; color:#475569; display:flex; gap:.4rem; flex-wrap:wrap; align-items:center; }
+.badge { display:inline-block; padding:.1rem .5rem; border-radius:999px; font-weight:700; font-size:.72rem; }
+.b-good { background:#CCFBF1; color:#0F766E; } .b-warn { background:#FFE4E6; color:#BE123C; }
+.b-info { background:#DBEAFE; color:#1D4ED8; } .b-amber { background:#FEF3C7; color:#B45309; }
+
+/* ---------- section titles & cards */
+.sec { margin:1.25rem 0 .35rem 0; }
+.sec-t { font-size:1.12rem; font-weight:800; color:#0F172A; letter-spacing:-.01em; }
+.sec-s { font-size:.84rem; color:#64748B; margin-top:.05rem; }
+div[data-testid="stVerticalBlockBorderWrapper"] { background:#fff; border-radius:16px; border-color:#E6ECF5 !important;
+        box-shadow:0 2px 10px rgba(15,23,42,.045); }
+.note { background:#EFF6FF; border:1px solid #BFDBFE; color:#1E3A8A; padding:.7rem .95rem; border-radius:12px; font-size:.86rem; }
+.note.warn { background:#FFF7ED; border-color:#FED7AA; color:#9A3412; }
+.note.ok { background:#ECFDF5; border-color:#A7F3D0; color:#065F46; }
+
+/* ---------- highlights */
+.hl-card { background:#fff; border:1px solid #E6ECF5; border-radius:16px; padding:.9rem 1.05rem; height:100%;
+           box-shadow:0 2px 10px rgba(15,23,42,.05); border-left:6px solid #1E3A8A; }
+.hl-card.red { border-left-color:#E11D48; } .hl-card.green { border-left-color:#0D9488; } .hl-card.amber { border-left-color:#D97706; }
+.hl-t { font-weight:800; font-size:.95rem; margin-bottom:.35rem; color:#0F172A; }
+.hl-card ul { margin:.1rem 0 0 1.05rem; padding:0; } .hl-card li { font-size:.84rem; color:#334155; margin:.28rem 0; line-height:1.35; }
+.hl-more { font-size:.78rem; color:#64748B; margin-top:.3rem; }
+.hl-tot { background:linear-gradient(120deg,#FFF1F2,#FFF7ED); border:1px solid #FECDD3; border-radius:14px; padding:.75rem 1rem;
+          color:#7F1D1D; font-size:.9rem; margin:.4rem 0 .8rem 0; }
+/* full-screen dialog */
+div[data-testid="stDialog"] div[role="dialog"] { width: 96vw !important; max-width: 96vw !important; }
+
+/* ---------- page navigation (radio styled as pills) */
+.st-key-nav_page div[role="radiogroup"] { gap:.35rem; background:#E8EEF8; padding:.3rem; border-radius:14px; flex-wrap:wrap; }
+.st-key-nav_page label { background:transparent; padding:.45rem .95rem; border-radius:10px; margin:0; cursor:pointer; }
+.st-key-nav_page label > div:first-child { display:none; }
+.st-key-nav_page label p { margin:0; font-weight:600; color:#475569; font-size:.92rem; }
+.st-key-nav_page label:has(input:checked) { background:#fff; box-shadow:0 1px 4px rgba(15,23,42,.12); }
+.st-key-nav_page label:has(input:checked) p { color:#1E3A8A; }
+.newwin { font-size:.78rem; color:#64748B; margin:.35rem 0 .2rem .2rem; }
+.newwin a { color:#1E3A8A; text-decoration:none; margin-right:.7rem; font-weight:600; white-space:nowrap; }
+.newwin a:hover { text-decoration:underline; }
+
+/* ---------- tabs */
+.stTabs [data-baseweb="tab-list"] { gap:.35rem; background:#E8EEF8; padding:.3rem; border-radius:14px; }
+.stTabs [data-baseweb="tab"] { border-radius:10px; padding:.5rem 1.05rem; font-weight:600; color:#475569; height:auto; }
+.stTabs [aria-selected="true"] { background:#fff !important; color:#1E3A8A !important; box-shadow:0 1px 4px rgba(15,23,42,.12); }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display:none; }
+
+/* ---------- inputs & tables */
+.stButton > button, .stDownloadButton > button { border-radius:10px; font-weight:600; border:1px solid #CBD5E1; }
+.stDownloadButton > button:hover, .stButton > button:hover { border-color:#1E3A8A; color:#1E3A8A; }
+div[data-testid="stDataFrame"] { border:1px solid #E6ECF5; border-radius:12px; overflow:hidden; }
+</style>
+</div><div class="f-md">
+<div class="hero">
+  <div class="hero-eyebrow">Procurement intelligence</div>
+  <div class="hero-title">Procurement Prices vs. Pakistan CPI</div>
+  <div class="hero-sub">Weighted-average purchase rates (quantities standardised to litres / kg / dozen) indexed to
+  FY&nbsp;2015-16&nbsp;=&nbsp;100 and benchmarked against the matching PBS commodity CPI indices.</div>
+  <div class="chips">
+    <span class="chip"><b>14</b> CPI commodities · <b>15</b> sub-groups</span>
+    <span class="chip"><b>27</b> ERP items mapped</span>
+    <span class="chip"><b>14,796</b> purchase lines</span>
+    <span class="chip">Window <b>Jul 2015 – Oct 2026</b></span>
+    <span class="chip">Mapped spend share <b>53%</b> of all ERP spend</span>
+    <span class="chip">CPI <b>Uploaded</b></span>
+  </div>
+</div>
+</div><div class="f-md"><div class="kpi-grid"><div class="kpi "><div class="kpi-label">Mapped spend</div><div class="kpi-value">Rs 5.29 Bn</div><div class="kpi-sub"><span>1,904 item-months</span></div></div><div class="kpi "><div class="kpi-label">Quantity bought</div><div class="kpi-value">11.88 M kg</div><div class="kpi-sub"><span class="badge b-info">standardised</span><span>3.35 M litres · 610.4 K dozen</span></div></div><div class="kpi amber"><div class="kpi-label">Procurement index (Oct-26)</div><div class="kpi-value">310.1</div><div class="kpi-sub"><span class="badge b-amber">+210% since base</span><span>vs 100 in FY15-16 · YoY +10.3%</span></div></div><div class="kpi "><div class="kpi-label">CPI index, same items (Oct-26)</div><div class="kpi-value">315.0</div><div class="kpi-sub"><span class="badge b-info">+215% since base</span><span>YoY +11.7%</span></div></div><div class="kpi good"><div class="kpi-label">Procurement vs CPI</div><div class="kpi-value">-4.9 pts</div><div class="kpi-sub"><span class="badge b-good">-2% relative</span><span>below CPI (prices rose slower)</span></div></div></div></div><div class="f-cap"><p>💡 Page names are real links — Ctrl+click (or middle-click) opens a page in a new tab. Your filters follow you from page to page.</p></div><div class="f-md"><div class="sec"><div class="sec-t">Mapping & unit conversion audit</div><div class="sec-s">How every ERP item was linked to a PBS CPI commodity and converted to litres / kg / dozen.</div></div></div><div class="f-md"><div class="kpi-grid"><div class="kpi "><div class="kpi-label">CPI commodities</div><div class="kpi-value">14</div><div class="kpi-sub"><span>15 sub-groups</span></div></div><div class="kpi "><div class="kpi-label">ERP items matched</div><div class="kpi-value">27</div><div class="kpi-sub"><span>of 27 names in mapping</span></div></div><div class="kpi good"><div class="kpi-label">Clean mappings</div><div class="kpi-value">27</div><div class="kpi-sub"><span class="badge b-good">OK</span><span>price consistent with sub-group</span></div></div><div class="kpi warn"><div class="kpi-label">Flagged (auto-excluded)</div><div class="kpi-value">0</div><div class="kpi-sub"><span class="badge b-warn">review</span><span>price far from sub-group</span></div></div><div class="kpi amber"><div class="kpi-label">Not found / empty</div><div class="kpi-value">0</div><div class="kpi-sub"><span class="badge b-amber">fix in mapping</span><span>typos or different ERP name</span></div></div></div></div><div class="f-card" data-testid="stVerticalBlockBorderWrapper"><div class="f-cols" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.6fr)"><div class="f-col"><div class="f-w"><div class="f-lab">CPI commodity</div><details class="f-ms" data-w="wef1a0a02e004"><summary><span class="f-ph">All</span></summary><div class="f-msm"><input class="f-msq" type="search" placeholder="Search…" autocomplete="off"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="0" data-w="wef1a0a02e004" data-auto="0"><span>Meat</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="1" data-w="wef1a0a02e004" data-auto="0"><span>Chicken</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="2" data-w="wef1a0a02e004" data-auto="0"><span>Fish</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="3" data-w="wef1a0a02e004" data-auto="0"><span>Milk fresh</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="4" data-w="wef1a0a02e004" data-auto="0"><span>Eggs</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="5" data-w="wef1a0a02e004" data-auto="0"><span>Cooking oil</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="6" data-w="wef1a0a02e004" data-auto="0"><span>Rice</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="7" data-w="wef1a0a02e004" data-auto="0"><span>Wheat flour</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="8" data-w="wef1a0a02e004" data-auto="0"><span>Sugar</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="9" data-w="wef1a0a02e004" data-auto="0"><span>Pulses</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="10" data-w="wef1a0a02e004" data-auto="0"><span>Tea</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="11" data-w="wef1a0a02e004" data-auto="0"><span>Spices</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="12" data-w="wef1a0a02e004" data-auto="0"><span>Fresh fruits</span></label><label class="f-msi"><input type="checkbox" name="wef1a0a02e004" value="13" data-w="wef1a0a02e004" data-auto="0"><span>Fresh vegetables</span></label></div></div></details></div></div><div class="f-col"><div class="f-w"><div class="f-lab">Status</div><details class="f-ms" data-w="w8536a30eaaf0"><summary><span class="f-ph">All</span></summary><div class="f-msm"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="w8536a30eaaf0" value="0" data-w="w8536a30eaaf0" data-auto="0"><span>OK</span></label></div></div></details></div></div><div class="f-col"><div class="f-w"><div class="f-lab">Search ERP item / sub-group</div><input type="text" name="w61a22bf05eb4" data-w="w61a22bf05eb4" data-auto="0" value="" placeholder=""><div class="f-hint">Press Enter to apply</div></div></div></div><div class="f-cols" style="grid-template-columns:minmax(0,8.0fr) minmax(0,2.0fr)"><div class="f-col"></div><div class="f-col"><details class="f-pop" data-id="wf5a7e79db785"><summary class="f-btn">⚙ Columns</summary><div class="f-pop-b"><div class="f-w"><details class="f-ms" data-w="w7d67e069725e"><summary><span class="f-chip">CPI commodity</span><span class="f-chip">Sub-group</span><span class="f-chip">ERP item</span><span class="f-chip">Status</span><span class="f-chip">In analysis</span><span class="f-chip">Std unit</span><span class="f-chip">Pack size</span><span class="f-chip">× factor</span><span class="f-chip">Conversion rule</span><span class="f-chip">Lines</span><span class="f-chip">Qty (raw)</span><span class="f-chip">Qty (std)</span><span class="f-chip">+6</span></summary><div class="f-msm"><input class="f-msq" type="search" placeholder="Search…" autocomplete="off"><div class="f-msa"><a href="#" data-all>Select all</a><a href="#" data-none>Clear</a><button type="submit" class="f-btn f-small">Apply</button></div><div class="f-msl"><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="0" data-w="w7d67e069725e" data-auto="0" checked><span>CPI commodity</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="1" data-w="w7d67e069725e" data-auto="0" checked><span>Sub-group</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="2" data-w="w7d67e069725e" data-auto="0" checked><span>ERP item</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="3" data-w="w7d67e069725e" data-auto="0" checked><span>Status</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="4" data-w="w7d67e069725e" data-auto="0" checked><span>In analysis</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="5" data-w="w7d67e069725e" data-auto="0" checked><span>Std unit</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="6" data-w="w7d67e069725e" data-auto="0" checked><span>Pack size</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="7" data-w="w7d67e069725e" data-auto="0" checked><span>× factor</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="8" data-w="w7d67e069725e" data-auto="0" checked><span>Conversion rule</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="9" data-w="w7d67e069725e" data-auto="0" checked><span>Lines</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="10" data-w="w7d67e069725e" data-auto="0" checked><span>Qty (raw)</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="11" data-w="w7d67e069725e" data-auto="0" checked><span>Qty (std)</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="12" data-w="w7d67e069725e" data-auto="0" checked><span>Spend (Rs)</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="13" data-w="w7d67e069725e" data-auto="0" checked><span>Avg rate / std unit</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="14" data-w="w7d67e069725e" data-auto="0" checked><span>Price vs sub-group (×)</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="15" data-w="w7d67e069725e" data-auto="0" checked><span>Suggested ERP names</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="16" data-w="w7d67e069725e" data-auto="0" checked><span>First</span></label><label class="f-msi"><input type="checkbox" name="w7d67e069725e" value="17" data-w="w7d67e069725e" data-auto="0" checked><span>Last</span></label></div></div></details></div><div class="f-cap"><p>18 of 18 columns shown — remove a name to hide that column.</p></div></div></details></div></div><div class="f-tblwrap f-fsable" style="max-height:560px"><style type="text/css">
+#T_a34c0_row0_col3, #T_a34c0_row1_col3, #T_a34c0_row2_col3, #T_a34c0_row3_col3, #T_a34c0_row4_col3, #T_a34c0_row5_col3, #T_a34c0_row6_col3, #T_a34c0_row7_col3, #T_a34c0_row8_col3, #T_a34c0_row9_col3, #T_a34c0_row10_col3, #T_a34c0_row11_col3, #T_a34c0_row12_col3, #T_a34c0_row13_col3, #T_a34c0_row14_col3, #T_a34c0_row15_col3, #T_a34c0_row16_col3, #T_a34c0_row17_col3, #T_a34c0_row18_col3, #T_a34c0_row19_col3, #T_a34c0_row20_col3, #T_a34c0_row21_col3, #T_a34c0_row22_col3, #T_a34c0_row23_col3, #T_a34c0_row24_col3, #T_a34c0_row25_col3, #T_a34c0_row26_col3 {
+  color: #0F766E;
+  font-weight: 600;
+}
+</style>
+<table id="T_a34c0" class="f-tbl">
+  <thead>
+    <tr>
+      <th id="T_a34c0_level0_col0" class="col_heading level0 col0" >CPI commodity</th>
+      <th id="T_a34c0_level0_col1" class="col_heading level0 col1" >Sub-group</th>
+      <th id="T_a34c0_level0_col2" class="col_heading level0 col2" >ERP item</th>
+      <th id="T_a34c0_level0_col3" class="col_heading level0 col3" >Status</th>
+      <th id="T_a34c0_level0_col4" class="col_heading level0 col4" >In analysis</th>
+      <th id="T_a34c0_level0_col5" class="col_heading level0 col5" >Std unit</th>
+      <th id="T_a34c0_level0_col6" class="col_heading level0 col6" >Pack size</th>
+      <th id="T_a34c0_level0_col7" class="col_heading level0 col7" >× factor</th>
+      <th id="T_a34c0_level0_col8" class="col_heading level0 col8" >Conversion rule</th>
+      <th id="T_a34c0_level0_col9" class="col_heading level0 col9" >Lines</th>
+      <th id="T_a34c0_level0_col10" class="col_heading level0 col10" >Qty (raw)</th>
+      <th id="T_a34c0_level0_col11" class="col_heading level0 col11" >Qty (std)</th>
+      <th id="T_a34c0_level0_col12" class="col_heading level0 col12" >Spend (Rs)</th>
+      <th id="T_a34c0_level0_col13" class="col_heading level0 col13" >Avg rate / std unit</th>
+      <th id="T_a34c0_level0_col14" class="col_heading level0 col14" >Price vs sub-group (×)</th>
+      <th id="T_a34c0_level0_col15" class="col_heading level0 col15" >Suggested ERP names</th>
+      <th id="T_a34c0_level0_col16" class="col_heading level0 col16" >First</th>
+      <th id="T_a34c0_level0_col17" class="col_heading level0 col17" >Last</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td id="T_a34c0_row0_col0" class="data row0 col0" >Tea</td>
+      <td id="T_a34c0_row0_col1" class="data row0 col1" >Tea</td>
+      <td id="T_a34c0_row0_col2" class="data row0 col2" >TEA BLACK</td>
+      <td id="T_a34c0_row0_col3" class="data row0 col3" >OK</td>
+      <td id="T_a34c0_row0_col4" class="data row0 col4" >Yes</td>
+      <td id="T_a34c0_row0_col5" class="data row0 col5" >kg</td>
+      <td id="T_a34c0_row0_col6" class="data row0 col6" >—</td>
+      <td id="T_a34c0_row0_col7" class="data row0 col7" >1</td>
+      <td id="T_a34c0_row0_col8" class="data row0 col8" >qty already in kg</td>
+      <td id="T_a34c0_row0_col9" class="data row0 col9" >548</td>
+      <td id="T_a34c0_row0_col10" class="data row0 col10" >363,824</td>
+      <td id="T_a34c0_row0_col11" class="data row0 col11" >363,824</td>
+      <td id="T_a34c0_row0_col12" class="data row0 col12" >604,922,813</td>
+      <td id="T_a34c0_row0_col13" class="data row0 col13" >1,662.7</td>
+      <td id="T_a34c0_row0_col14" class="data row0 col14" >1.00</td>
+      <td id="T_a34c0_row0_col15" class="data row0 col15" >—</td>
+      <td id="T_a34c0_row0_col16" class="data row0 col16" >2015-07</td>
+      <td id="T_a34c0_row0_col17" class="data row0 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row1_col0" class="data row1 col0" >Meat</td>
+      <td id="T_a34c0_row1_col1" class="data row1 col1" >Beef</td>
+      <td id="T_a34c0_row1_col2" class="data row1 col2" >BEEF MINCE</td>
+      <td id="T_a34c0_row1_col3" class="data row1 col3" >OK</td>
+      <td id="T_a34c0_row1_col4" class="data row1 col4" >Yes</td>
+      <td id="T_a34c0_row1_col5" class="data row1 col5" >kg</td>
+      <td id="T_a34c0_row1_col6" class="data row1 col6" >—</td>
+      <td id="T_a34c0_row1_col7" class="data row1 col7" >1</td>
+      <td id="T_a34c0_row1_col8" class="data row1 col8" >qty already in kg</td>
+      <td id="T_a34c0_row1_col9" class="data row1 col9" >548</td>
+      <td id="T_a34c0_row1_col10" class="data row1 col10" >365,560</td>
+      <td id="T_a34c0_row1_col11" class="data row1 col11" >365,560</td>
+      <td id="T_a34c0_row1_col12" class="data row1 col12" >405,616,926</td>
+      <td id="T_a34c0_row1_col13" class="data row1 col13" >1,109.6</td>
+      <td id="T_a34c0_row1_col14" class="data row1 col14" >0.99</td>
+      <td id="T_a34c0_row1_col15" class="data row1 col15" >—</td>
+      <td id="T_a34c0_row1_col16" class="data row1 col16" >2015-07</td>
+      <td id="T_a34c0_row1_col17" class="data row1 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row2_col0" class="data row2 col0" >Cooking oil</td>
+      <td id="T_a34c0_row2_col1" class="data row2 col1" >Cooking Oil</td>
+      <td id="T_a34c0_row2_col2" class="data row2 col2" >COOKING OIL 5LTR</td>
+      <td id="T_a34c0_row2_col3" class="data row2 col3" >OK</td>
+      <td id="T_a34c0_row2_col4" class="data row2 col4" >Yes</td>
+      <td id="T_a34c0_row2_col5" class="data row2 col5" >L</td>
+      <td id="T_a34c0_row2_col6" class="data row2 col6" >5</td>
+      <td id="T_a34c0_row2_col7" class="data row2 col7" >5</td>
+      <td id="T_a34c0_row2_col8" class="data row2 col8" >packs x litres per pack</td>
+      <td id="T_a34c0_row2_col9" class="data row2 col9" >548</td>
+      <td id="T_a34c0_row2_col10" class="data row2 col10" >267,359</td>
+      <td id="T_a34c0_row2_col11" class="data row2 col11" >1,336,795</td>
+      <td id="T_a34c0_row2_col12" class="data row2 col12" >396,458,175</td>
+      <td id="T_a34c0_row2_col13" class="data row2 col13" >296.6</td>
+      <td id="T_a34c0_row2_col14" class="data row2 col14" >1.03</td>
+      <td id="T_a34c0_row2_col15" class="data row2 col15" >—</td>
+      <td id="T_a34c0_row2_col16" class="data row2 col16" >2015-07</td>
+      <td id="T_a34c0_row2_col17" class="data row2 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row3_col0" class="data row3 col0" >Spices</td>
+      <td id="T_a34c0_row3_col1" class="data row3 col1" >Spices</td>
+      <td id="T_a34c0_row3_col2" class="data row3 col2" >TURMERIC POWDER</td>
+      <td id="T_a34c0_row3_col3" class="data row3 col3" >OK</td>
+      <td id="T_a34c0_row3_col4" class="data row3 col4" >Yes</td>
+      <td id="T_a34c0_row3_col5" class="data row3 col5" >kg</td>
+      <td id="T_a34c0_row3_col6" class="data row3 col6" >—</td>
+      <td id="T_a34c0_row3_col7" class="data row3 col7" >1</td>
+      <td id="T_a34c0_row3_col8" class="data row3 col8" >qty already in kg</td>
+      <td id="T_a34c0_row3_col9" class="data row3 col9" >548</td>
+      <td id="T_a34c0_row3_col10" class="data row3 col10" >453,665</td>
+      <td id="T_a34c0_row3_col11" class="data row3 col11" >453,665</td>
+      <td id="T_a34c0_row3_col12" class="data row3 col12" >393,378,055</td>
+      <td id="T_a34c0_row3_col13" class="data row3 col13" >867.1</td>
+      <td id="T_a34c0_row3_col14" class="data row3 col14" >1.05</td>
+      <td id="T_a34c0_row3_col15" class="data row3 col15" >—</td>
+      <td id="T_a34c0_row3_col16" class="data row3 col16" >2015-07</td>
+      <td id="T_a34c0_row3_col17" class="data row3 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row4_col0" class="data row4 col0" >Chicken</td>
+      <td id="T_a34c0_row4_col1" class="data row4 col1" >Chicken</td>
+      <td id="T_a34c0_row4_col2" class="data row4 col2" >CHICKEN WHOLE</td>
+      <td id="T_a34c0_row4_col3" class="data row4 col3" >OK</td>
+      <td id="T_a34c0_row4_col4" class="data row4 col4" >Yes</td>
+      <td id="T_a34c0_row4_col5" class="data row4 col5" >kg</td>
+      <td id="T_a34c0_row4_col6" class="data row4 col6" >—</td>
+      <td id="T_a34c0_row4_col7" class="data row4 col7" >1</td>
+      <td id="T_a34c0_row4_col8" class="data row4 col8" >qty already in kg</td>
+      <td id="T_a34c0_row4_col9" class="data row4 col9" >548</td>
+      <td id="T_a34c0_row4_col10" class="data row4 col10" >945,012</td>
+      <td id="T_a34c0_row4_col11" class="data row4 col11" >945,012</td>
+      <td id="T_a34c0_row4_col12" class="data row4 col12" >378,907,067</td>
+      <td id="T_a34c0_row4_col13" class="data row4 col13" >401.0</td>
+      <td id="T_a34c0_row4_col14" class="data row4 col14" >0.95</td>
+      <td id="T_a34c0_row4_col15" class="data row4 col15" >—</td>
+      <td id="T_a34c0_row4_col16" class="data row4 col16" >2015-07</td>
+      <td id="T_a34c0_row4_col17" class="data row4 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row5_col0" class="data row5 col0" >Fish</td>
+      <td id="T_a34c0_row5_col1" class="data row5 col1" >Fish</td>
+      <td id="T_a34c0_row5_col2" class="data row5 col2" >FISH FILLET</td>
+      <td id="T_a34c0_row5_col3" class="data row5 col3" >OK</td>
+      <td id="T_a34c0_row5_col4" class="data row5 col4" >Yes</td>
+      <td id="T_a34c0_row5_col5" class="data row5 col5" >kg</td>
+      <td id="T_a34c0_row5_col6" class="data row5 col6" >—</td>
+      <td id="T_a34c0_row5_col7" class="data row5 col7" >1</td>
+      <td id="T_a34c0_row5_col8" class="data row5 col8" >qty already in kg</td>
+      <td id="T_a34c0_row5_col9" class="data row5 col9" >548</td>
+      <td id="T_a34c0_row5_col10" class="data row5 col10" >394,111</td>
+      <td id="T_a34c0_row5_col11" class="data row5 col11" >394,111</td>
+      <td id="T_a34c0_row5_col12" class="data row5 col12" >332,395,535</td>
+      <td id="T_a34c0_row5_col13" class="data row5 col13" >843.4</td>
+      <td id="T_a34c0_row5_col14" class="data row5 col14" >1.00</td>
+      <td id="T_a34c0_row5_col15" class="data row5 col15" >—</td>
+      <td id="T_a34c0_row5_col16" class="data row5 col16" >2015-07</td>
+      <td id="T_a34c0_row5_col17" class="data row5 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row6_col0" class="data row6 col0" >Cooking oil</td>
+      <td id="T_a34c0_row6_col1" class="data row6 col1" >Cooking Oil</td>
+      <td id="T_a34c0_row6_col2" class="data row6 col2" >COOKING OIL 16LTR</td>
+      <td id="T_a34c0_row6_col3" class="data row6 col3" >OK</td>
+      <td id="T_a34c0_row6_col4" class="data row6 col4" >Yes</td>
+      <td id="T_a34c0_row6_col5" class="data row6 col5" >L</td>
+      <td id="T_a34c0_row6_col6" class="data row6 col6" >16</td>
+      <td id="T_a34c0_row6_col7" class="data row6 col7" >16</td>
+      <td id="T_a34c0_row6_col8" class="data row6 col8" >packs x litres per pack</td>
+      <td id="T_a34c0_row6_col9" class="data row6 col9" >548</td>
+      <td id="T_a34c0_row6_col10" class="data row6 col10" >60,748</td>
+      <td id="T_a34c0_row6_col11" class="data row6 col11" >971,968</td>
+      <td id="T_a34c0_row6_col12" class="data row6 col12" >274,810,455</td>
+      <td id="T_a34c0_row6_col13" class="data row6 col13" >282.7</td>
+      <td id="T_a34c0_row6_col14" class="data row6 col14" >0.97</td>
+      <td id="T_a34c0_row6_col15" class="data row6 col15" >—</td>
+      <td id="T_a34c0_row6_col16" class="data row6 col16" >2015-07</td>
+      <td id="T_a34c0_row6_col17" class="data row6 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row7_col0" class="data row7 col0" >Meat</td>
+      <td id="T_a34c0_row7_col1" class="data row7 col1" >Mutton</td>
+      <td id="T_a34c0_row7_col2" class="data row7 col2" >MUTTON LEG</td>
+      <td id="T_a34c0_row7_col3" class="data row7 col3" >OK</td>
+      <td id="T_a34c0_row7_col4" class="data row7 col4" >Yes</td>
+      <td id="T_a34c0_row7_col5" class="data row7 col5" >kg</td>
+      <td id="T_a34c0_row7_col6" class="data row7 col6" >—</td>
+      <td id="T_a34c0_row7_col7" class="data row7 col7" >1</td>
+      <td id="T_a34c0_row7_col8" class="data row7 col8" >qty already in kg</td>
+      <td id="T_a34c0_row7_col9" class="data row7 col9" >548</td>
+      <td id="T_a34c0_row7_col10" class="data row7 col10" >110,612</td>
+      <td id="T_a34c0_row7_col11" class="data row7 col11" >110,612</td>
+      <td id="T_a34c0_row7_col12" class="data row7 col12" >248,644,653</td>
+      <td id="T_a34c0_row7_col13" class="data row7 col13" >2,247.9</td>
+      <td id="T_a34c0_row7_col14" class="data row7 col14" >1.00</td>
+      <td id="T_a34c0_row7_col15" class="data row7 col15" >—</td>
+      <td id="T_a34c0_row7_col16" class="data row7 col16" >2015-07</td>
+      <td id="T_a34c0_row7_col17" class="data row7 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row8_col0" class="data row8 col0" >Chicken</td>
+      <td id="T_a34c0_row8_col1" class="data row8 col1" >Chicken</td>
+      <td id="T_a34c0_row8_col2" class="data row8 col2" >CHICKEN BONELESS</td>
+      <td id="T_a34c0_row8_col3" class="data row8 col3" >OK</td>
+      <td id="T_a34c0_row8_col4" class="data row8 col4" >Yes</td>
+      <td id="T_a34c0_row8_col5" class="data row8 col5" >kg</td>
+      <td id="T_a34c0_row8_col6" class="data row8 col6" >—</td>
+      <td id="T_a34c0_row8_col7" class="data row8 col7" >1</td>
+      <td id="T_a34c0_row8_col8" class="data row8 col8" >qty already in kg</td>
+      <td id="T_a34c0_row8_col9" class="data row8 col9" >548</td>
+      <td id="T_a34c0_row8_col10" class="data row8 col10" >471,849</td>
+      <td id="T_a34c0_row8_col11" class="data row8 col11" >471,849</td>
+      <td id="T_a34c0_row8_col12" class="data row8 col12" >207,306,711</td>
+      <td id="T_a34c0_row8_col13" class="data row8 col13" >439.3</td>
+      <td id="T_a34c0_row8_col14" class="data row8 col14" >1.05</td>
+      <td id="T_a34c0_row8_col15" class="data row8 col15" >—</td>
+      <td id="T_a34c0_row8_col16" class="data row8 col16" >2015-07</td>
+      <td id="T_a34c0_row8_col17" class="data row8 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row9_col0" class="data row9 col0" >Milk fresh</td>
+      <td id="T_a34c0_row9_col1" class="data row9 col1" >Milk</td>
+      <td id="T_a34c0_row9_col2" class="data row9 col2" >MILK FRESH 1LTR</td>
+      <td id="T_a34c0_row9_col3" class="data row9 col3" >OK</td>
+      <td id="T_a34c0_row9_col4" class="data row9 col4" >Yes</td>
+      <td id="T_a34c0_row9_col5" class="data row9 col5" >L</td>
+      <td id="T_a34c0_row9_col6" class="data row9 col6" >1</td>
+      <td id="T_a34c0_row9_col7" class="data row9 col7" >1</td>
+      <td id="T_a34c0_row9_col8" class="data row9 col8" >qty already in litres (1 L / no size)</td>
+      <td id="T_a34c0_row9_col9" class="data row9 col9" >548</td>
+      <td id="T_a34c0_row9_col10" class="data row9 col10" >1,066,412</td>
+      <td id="T_a34c0_row9_col11" class="data row9 col11" >1,066,412</td>
+      <td id="T_a34c0_row9_col12" class="data row9 col12" >186,430,718</td>
+      <td id="T_a34c0_row9_col13" class="data row9 col13" >174.8</td>
+      <td id="T_a34c0_row9_col14" class="data row9 col14" >1.00</td>
+      <td id="T_a34c0_row9_col15" class="data row9 col15" >—</td>
+      <td id="T_a34c0_row9_col16" class="data row9 col16" >2015-07</td>
+      <td id="T_a34c0_row9_col17" class="data row9 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row10_col0" class="data row10 col0" >Rice</td>
+      <td id="T_a34c0_row10_col1" class="data row10 col1" >Rice</td>
+      <td id="T_a34c0_row10_col2" class="data row10 col2" >RICE BASMATI</td>
+      <td id="T_a34c0_row10_col3" class="data row10 col3" >OK</td>
+      <td id="T_a34c0_row10_col4" class="data row10 col4" >Yes</td>
+      <td id="T_a34c0_row10_col5" class="data row10 col5" >kg</td>
+      <td id="T_a34c0_row10_col6" class="data row10 col6" >—</td>
+      <td id="T_a34c0_row10_col7" class="data row10 col7" >1</td>
+      <td id="T_a34c0_row10_col8" class="data row10 col8" >qty already in kg</td>
+      <td id="T_a34c0_row10_col9" class="data row10 col9" >548</td>
+      <td id="T_a34c0_row10_col10" class="data row10 col10" >711,586</td>
+      <td id="T_a34c0_row10_col11" class="data row10 col11" >711,586</td>
+      <td id="T_a34c0_row10_col12" class="data row10 col12" >178,840,228</td>
+      <td id="T_a34c0_row10_col13" class="data row10 col13" >251.3</td>
+      <td id="T_a34c0_row10_col14" class="data row10 col14" >1.07</td>
+      <td id="T_a34c0_row10_col15" class="data row10 col15" >—</td>
+      <td id="T_a34c0_row10_col16" class="data row10 col16" >2015-07</td>
+      <td id="T_a34c0_row10_col17" class="data row10 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row11_col0" class="data row11 col0" >Meat</td>
+      <td id="T_a34c0_row11_col1" class="data row11 col1" >Beef</td>
+      <td id="T_a34c0_row11_col2" class="data row11 col2" >BEEF BONELESS</td>
+      <td id="T_a34c0_row11_col3" class="data row11 col3" >OK</td>
+      <td id="T_a34c0_row11_col4" class="data row11 col4" >Yes</td>
+      <td id="T_a34c0_row11_col5" class="data row11 col5" >kg</td>
+      <td id="T_a34c0_row11_col6" class="data row11 col6" >—</td>
+      <td id="T_a34c0_row11_col7" class="data row11 col7" >1</td>
+      <td id="T_a34c0_row11_col8" class="data row11 col8" >qty already in kg</td>
+      <td id="T_a34c0_row11_col9" class="data row11 col9" >548</td>
+      <td id="T_a34c0_row11_col10" class="data row11 col10" >147,728</td>
+      <td id="T_a34c0_row11_col11" class="data row11 col11" >147,728</td>
+      <td id="T_a34c0_row11_col12" class="data row11 col12" >167,442,426</td>
+      <td id="T_a34c0_row11_col13" class="data row11 col13" >1,133.5</td>
+      <td id="T_a34c0_row11_col14" class="data row11 col14" >1.01</td>
+      <td id="T_a34c0_row11_col15" class="data row11 col15" >—</td>
+      <td id="T_a34c0_row11_col16" class="data row11 col16" >2015-07</td>
+      <td id="T_a34c0_row11_col17" class="data row11 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row12_col0" class="data row12 col0" >Pulses</td>
+      <td id="T_a34c0_row12_col1" class="data row12 col1" >Pulses</td>
+      <td id="T_a34c0_row12_col2" class="data row12 col2" >DAL CHANA</td>
+      <td id="T_a34c0_row12_col3" class="data row12 col3" >OK</td>
+      <td id="T_a34c0_row12_col4" class="data row12 col4" >Yes</td>
+      <td id="T_a34c0_row12_col5" class="data row12 col5" >kg</td>
+      <td id="T_a34c0_row12_col6" class="data row12 col6" >—</td>
+      <td id="T_a34c0_row12_col7" class="data row12 col7" >1</td>
+      <td id="T_a34c0_row12_col8" class="data row12 col8" >qty already in kg</td>
+      <td id="T_a34c0_row12_col9" class="data row12 col9" >548</td>
+      <td id="T_a34c0_row12_col10" class="data row12 col10" >469,079</td>
+      <td id="T_a34c0_row12_col11" class="data row12 col11" >469,079</td>
+      <td id="T_a34c0_row12_col12" class="data row12 col12" >158,030,463</td>
+      <td id="T_a34c0_row12_col13" class="data row12 col13" >336.9</td>
+      <td id="T_a34c0_row12_col14" class="data row12 col14" >1.21</td>
+      <td id="T_a34c0_row12_col15" class="data row12 col15" >—</td>
+      <td id="T_a34c0_row12_col16" class="data row12 col16" >2015-07</td>
+      <td id="T_a34c0_row12_col17" class="data row12 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row13_col0" class="data row13 col0" >Fresh fruits</td>
+      <td id="T_a34c0_row13_col1" class="data row13 col1" >Fruits</td>
+      <td id="T_a34c0_row13_col2" class="data row13 col2" >BANANA</td>
+      <td id="T_a34c0_row13_col3" class="data row13 col3" >OK</td>
+      <td id="T_a34c0_row13_col4" class="data row13 col4" >Yes</td>
+      <td id="T_a34c0_row13_col5" class="data row13 col5" >kg</td>
+      <td id="T_a34c0_row13_col6" class="data row13 col6" >—</td>
+      <td id="T_a34c0_row13_col7" class="data row13 col7" >1</td>
+      <td id="T_a34c0_row13_col8" class="data row13 col8" >qty already in kg</td>
+      <td id="T_a34c0_row13_col9" class="data row13 col9" >548</td>
+      <td id="T_a34c0_row13_col10" class="data row13 col10" >755,829</td>
+      <td id="T_a34c0_row13_col11" class="data row13 col11" >755,829</td>
+      <td id="T_a34c0_row13_col12" class="data row13 col12" >155,281,081</td>
+      <td id="T_a34c0_row13_col13" class="data row13 col13" >205.4</td>
+      <td id="T_a34c0_row13_col14" class="data row13 col14" >1.05</td>
+      <td id="T_a34c0_row13_col15" class="data row13 col15" >—</td>
+      <td id="T_a34c0_row13_col16" class="data row13 col16" >2015-07</td>
+      <td id="T_a34c0_row13_col17" class="data row13 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row14_col0" class="data row14 col0" >Spices</td>
+      <td id="T_a34c0_row14_col1" class="data row14 col1" >Spices</td>
+      <td id="T_a34c0_row14_col2" class="data row14 col2" >RED CHILLI POWDER</td>
+      <td id="T_a34c0_row14_col3" class="data row14 col3" >OK</td>
+      <td id="T_a34c0_row14_col4" class="data row14 col4" >Yes</td>
+      <td id="T_a34c0_row14_col5" class="data row14 col5" >kg</td>
+      <td id="T_a34c0_row14_col6" class="data row14 col6" >—</td>
+      <td id="T_a34c0_row14_col7" class="data row14 col7" >1</td>
+      <td id="T_a34c0_row14_col8" class="data row14 col8" >qty already in kg</td>
+      <td id="T_a34c0_row14_col9" class="data row14 col9" >548</td>
+      <td id="T_a34c0_row14_col10" class="data row14 col10" >194,632</td>
+      <td id="T_a34c0_row14_col11" class="data row14 col11" >194,632</td>
+      <td id="T_a34c0_row14_col12" class="data row14 col12" >153,537,086</td>
+      <td id="T_a34c0_row14_col13" class="data row14 col13" >788.9</td>
+      <td id="T_a34c0_row14_col14" class="data row14 col14" >0.95</td>
+      <td id="T_a34c0_row14_col15" class="data row14 col15" >—</td>
+      <td id="T_a34c0_row14_col16" class="data row14 col16" >2015-07</td>
+      <td id="T_a34c0_row14_col17" class="data row14 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row15_col0" class="data row15 col0" >Fresh fruits</td>
+      <td id="T_a34c0_row15_col1" class="data row15 col1" >Fruits</td>
+      <td id="T_a34c0_row15_col2" class="data row15 col2" >ORANGE</td>
+      <td id="T_a34c0_row15_col3" class="data row15 col3" >OK</td>
+      <td id="T_a34c0_row15_col4" class="data row15 col4" >Yes</td>
+      <td id="T_a34c0_row15_col5" class="data row15 col5" >kg</td>
+      <td id="T_a34c0_row15_col6" class="data row15 col6" >—</td>
+      <td id="T_a34c0_row15_col7" class="data row15 col7" >1</td>
+      <td id="T_a34c0_row15_col8" class="data row15 col8" >qty already in kg</td>
+      <td id="T_a34c0_row15_col9" class="data row15 col9" >548</td>
+      <td id="T_a34c0_row15_col10" class="data row15 col10" >852,464</td>
+      <td id="T_a34c0_row15_col11" class="data row15 col11" >852,464</td>
+      <td id="T_a34c0_row15_col12" class="data row15 col12" >149,939,274</td>
+      <td id="T_a34c0_row15_col13" class="data row15 col13" >175.9</td>
+      <td id="T_a34c0_row15_col14" class="data row15 col14" >0.89</td>
+      <td id="T_a34c0_row15_col15" class="data row15 col15" >—</td>
+      <td id="T_a34c0_row15_col16" class="data row15 col16" >2015-07</td>
+      <td id="T_a34c0_row15_col17" class="data row15 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row16_col0" class="data row16 col0" >Fresh vegetables</td>
+      <td id="T_a34c0_row16_col1" class="data row16 col1" >Vegetables</td>
+      <td id="T_a34c0_row16_col2" class="data row16 col2" >TOMATO</td>
+      <td id="T_a34c0_row16_col3" class="data row16 col3" >OK</td>
+      <td id="T_a34c0_row16_col4" class="data row16 col4" >Yes</td>
+      <td id="T_a34c0_row16_col5" class="data row16 col5" >kg</td>
+      <td id="T_a34c0_row16_col6" class="data row16 col6" >—</td>
+      <td id="T_a34c0_row16_col7" class="data row16 col7" >1</td>
+      <td id="T_a34c0_row16_col8" class="data row16 col8" >qty already in kg</td>
+      <td id="T_a34c0_row16_col9" class="data row16 col9" >548</td>
+      <td id="T_a34c0_row16_col10" class="data row16 col10" >1,215,405</td>
+      <td id="T_a34c0_row16_col11" class="data row16 col11" >1,215,405</td>
+      <td id="T_a34c0_row16_col12" class="data row16 col12" >141,742,353</td>
+      <td id="T_a34c0_row16_col13" class="data row16 col13" >116.6</td>
+      <td id="T_a34c0_row16_col14" class="data row16 col14" >1.00</td>
+      <td id="T_a34c0_row16_col15" class="data row16 col15" >—</td>
+      <td id="T_a34c0_row16_col16" class="data row16 col16" >2015-07</td>
+      <td id="T_a34c0_row16_col17" class="data row16 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row17_col0" class="data row17 col0" >Pulses</td>
+      <td id="T_a34c0_row17_col1" class="data row17 col1" >Pulses</td>
+      <td id="T_a34c0_row17_col2" class="data row17 col2" >DAL MOONG</td>
+      <td id="T_a34c0_row17_col3" class="data row17 col3" >OK</td>
+      <td id="T_a34c0_row17_col4" class="data row17 col4" >Yes</td>
+      <td id="T_a34c0_row17_col5" class="data row17 col5" >kg</td>
+      <td id="T_a34c0_row17_col6" class="data row17 col6" >—</td>
+      <td id="T_a34c0_row17_col7" class="data row17 col7" >1</td>
+      <td id="T_a34c0_row17_col8" class="data row17 col8" >qty already in kg</td>
+      <td id="T_a34c0_row17_col9" class="data row17 col9" >548</td>
+      <td id="T_a34c0_row17_col10" class="data row17 col10" >482,670</td>
+      <td id="T_a34c0_row17_col11" class="data row17 col11" >482,670</td>
+      <td id="T_a34c0_row17_col12" class="data row17 col12" >135,265,164</td>
+      <td id="T_a34c0_row17_col13" class="data row17 col13" >280.2</td>
+      <td id="T_a34c0_row17_col14" class="data row17 col14" >1.00</td>
+      <td id="T_a34c0_row17_col15" class="data row17 col15" >—</td>
+      <td id="T_a34c0_row17_col16" class="data row17 col16" >2015-07</td>
+      <td id="T_a34c0_row17_col17" class="data row17 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row18_col0" class="data row18 col0" >Rice</td>
+      <td id="T_a34c0_row18_col1" class="data row18 col1" >Rice</td>
+      <td id="T_a34c0_row18_col2" class="data row18 col2" >RICE SELLA</td>
+      <td id="T_a34c0_row18_col3" class="data row18 col3" >OK</td>
+      <td id="T_a34c0_row18_col4" class="data row18 col4" >Yes</td>
+      <td id="T_a34c0_row18_col5" class="data row18 col5" >kg</td>
+      <td id="T_a34c0_row18_col6" class="data row18 col6" >—</td>
+      <td id="T_a34c0_row18_col7" class="data row18 col7" >1</td>
+      <td id="T_a34c0_row18_col8" class="data row18 col8" >qty already in kg</td>
+      <td id="T_a34c0_row18_col9" class="data row18 col9" >548</td>
+      <td id="T_a34c0_row18_col10" class="data row18 col10" >590,157</td>
+      <td id="T_a34c0_row18_col11" class="data row18 col11" >590,157</td>
+      <td id="T_a34c0_row18_col12" class="data row18 col12" >128,545,369</td>
+      <td id="T_a34c0_row18_col13" class="data row18 col13" >217.8</td>
+      <td id="T_a34c0_row18_col14" class="data row18 col14" >0.93</td>
+      <td id="T_a34c0_row18_col15" class="data row18 col15" >—</td>
+      <td id="T_a34c0_row18_col16" class="data row18 col16" >2015-07</td>
+      <td id="T_a34c0_row18_col17" class="data row18 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row19_col0" class="data row19 col0" >Pulses</td>
+      <td id="T_a34c0_row19_col1" class="data row19 col1" >Pulses</td>
+      <td id="T_a34c0_row19_col2" class="data row19 col2" >DAL MASH</td>
+      <td id="T_a34c0_row19_col3" class="data row19 col3" >OK</td>
+      <td id="T_a34c0_row19_col4" class="data row19 col4" >Yes</td>
+      <td id="T_a34c0_row19_col5" class="data row19 col5" >kg</td>
+      <td id="T_a34c0_row19_col6" class="data row19 col6" >—</td>
+      <td id="T_a34c0_row19_col7" class="data row19 col7" >1</td>
+      <td id="T_a34c0_row19_col8" class="data row19 col8" >qty already in kg</td>
+      <td id="T_a34c0_row19_col9" class="data row19 col9" >548</td>
+      <td id="T_a34c0_row19_col10" class="data row19 col10" >455,993</td>
+      <td id="T_a34c0_row19_col11" class="data row19 col11" >455,993</td>
+      <td id="T_a34c0_row19_col12" class="data row19 col12" >112,620,764</td>
+      <td id="T_a34c0_row19_col13" class="data row19 col13" >247.0</td>
+      <td id="T_a34c0_row19_col14" class="data row19 col14" >0.89</td>
+      <td id="T_a34c0_row19_col15" class="data row19 col15" >—</td>
+      <td id="T_a34c0_row19_col16" class="data row19 col16" >2015-07</td>
+      <td id="T_a34c0_row19_col17" class="data row19 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row20_col0" class="data row20 col0" >Fresh fruits</td>
+      <td id="T_a34c0_row20_col1" class="data row20 col1" >Fruits</td>
+      <td id="T_a34c0_row20_col2" class="data row20 col2" >APPLE</td>
+      <td id="T_a34c0_row20_col3" class="data row20 col3" >OK</td>
+      <td id="T_a34c0_row20_col4" class="data row20 col4" >Yes</td>
+      <td id="T_a34c0_row20_col5" class="data row20 col5" >kg</td>
+      <td id="T_a34c0_row20_col6" class="data row20 col6" >—</td>
+      <td id="T_a34c0_row20_col7" class="data row20 col7" >1</td>
+      <td id="T_a34c0_row20_col8" class="data row20 col8" >qty already in kg</td>
+      <td id="T_a34c0_row20_col9" class="data row20 col9" >548</td>
+      <td id="T_a34c0_row20_col10" class="data row20 col10" >507,483</td>
+      <td id="T_a34c0_row20_col11" class="data row20 col11" >507,483</td>
+      <td id="T_a34c0_row20_col12" class="data row20 col12" >99,563,853</td>
+      <td id="T_a34c0_row20_col13" class="data row20 col13" >196.2</td>
+      <td id="T_a34c0_row20_col14" class="data row20 col14" >1.00</td>
+      <td id="T_a34c0_row20_col15" class="data row20 col15" >—</td>
+      <td id="T_a34c0_row20_col16" class="data row20 col16" >2015-07</td>
+      <td id="T_a34c0_row20_col17" class="data row20 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row21_col0" class="data row21 col0" >Sugar</td>
+      <td id="T_a34c0_row21_col1" class="data row21 col1" >Sugar</td>
+      <td id="T_a34c0_row21_col2" class="data row21 col2" >SUGAR WHITE</td>
+      <td id="T_a34c0_row21_col3" class="data row21 col3" >OK</td>
+      <td id="T_a34c0_row21_col4" class="data row21 col4" >Yes</td>
+      <td id="T_a34c0_row21_col5" class="data row21 col5" >kg</td>
+      <td id="T_a34c0_row21_col6" class="data row21 col6" >—</td>
+      <td id="T_a34c0_row21_col7" class="data row21 col7" >1</td>
+      <td id="T_a34c0_row21_col8" class="data row21 col8" >qty already in kg</td>
+      <td id="T_a34c0_row21_col9" class="data row21 col9" >548</td>
+      <td id="T_a34c0_row21_col10" class="data row21 col10" >641,616</td>
+      <td id="T_a34c0_row21_col11" class="data row21 col11" >641,616</td>
+      <td id="T_a34c0_row21_col12" class="data row21 col12" >97,403,758</td>
+      <td id="T_a34c0_row21_col13" class="data row21 col13" >151.8</td>
+      <td id="T_a34c0_row21_col14" class="data row21 col14" >1.00</td>
+      <td id="T_a34c0_row21_col15" class="data row21 col15" >—</td>
+      <td id="T_a34c0_row21_col16" class="data row21 col16" >2015-07</td>
+      <td id="T_a34c0_row21_col17" class="data row21 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row22_col0" class="data row22 col0" >Eggs</td>
+      <td id="T_a34c0_row22_col1" class="data row22 col1" >Eggs</td>
+      <td id="T_a34c0_row22_col2" class="data row22 col2" >EGGS TRAY</td>
+      <td id="T_a34c0_row22_col3" class="data row22 col3" >OK</td>
+      <td id="T_a34c0_row22_col4" class="data row22 col4" >Yes</td>
+      <td id="T_a34c0_row22_col5" class="data row22 col5" >Dozen</td>
+      <td id="T_a34c0_row22_col6" class="data row22 col6" >—</td>
+      <td id="T_a34c0_row22_col7" class="data row22 col7" >1</td>
+      <td id="T_a34c0_row22_col8" class="data row22 col8" >qty already in Dozen</td>
+      <td id="T_a34c0_row22_col9" class="data row22 col9" >548</td>
+      <td id="T_a34c0_row22_col10" class="data row22 col10" >614,329</td>
+      <td id="T_a34c0_row22_col11" class="data row22 col11" >614,329</td>
+      <td id="T_a34c0_row22_col12" class="data row22 col12" >92,526,626</td>
+      <td id="T_a34c0_row22_col13" class="data row22 col13" >150.6</td>
+      <td id="T_a34c0_row22_col14" class="data row22 col14" >1.00</td>
+      <td id="T_a34c0_row22_col15" class="data row22 col15" >—</td>
+      <td id="T_a34c0_row22_col16" class="data row22 col16" >2015-07</td>
+      <td id="T_a34c0_row22_col17" class="data row22 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row23_col0" class="data row23 col0" >Fresh vegetables</td>
+      <td id="T_a34c0_row23_col1" class="data row23 col1" >Vegetables</td>
+      <td id="T_a34c0_row23_col2" class="data row23 col2" >ONION</td>
+      <td id="T_a34c0_row23_col3" class="data row23 col3" >OK</td>
+      <td id="T_a34c0_row23_col4" class="data row23 col4" >Yes</td>
+      <td id="T_a34c0_row23_col5" class="data row23 col5" >kg</td>
+      <td id="T_a34c0_row23_col6" class="data row23 col6" >—</td>
+      <td id="T_a34c0_row23_col7" class="data row23 col7" >1</td>
+      <td id="T_a34c0_row23_col8" class="data row23 col8" >qty already in kg</td>
+      <td id="T_a34c0_row23_col9" class="data row23 col9" >548</td>
+      <td id="T_a34c0_row23_col10" class="data row23 col10" >616,327</td>
+      <td id="T_a34c0_row23_col11" class="data row23 col11" >616,327</td>
+      <td id="T_a34c0_row23_col12" class="data row23 col12" >64,290,122</td>
+      <td id="T_a34c0_row23_col13" class="data row23 col13" >104.3</td>
+      <td id="T_a34c0_row23_col14" class="data row23 col14" >0.89</td>
+      <td id="T_a34c0_row23_col15" class="data row23 col15" >—</td>
+      <td id="T_a34c0_row23_col16" class="data row23 col16" >2015-07</td>
+      <td id="T_a34c0_row23_col17" class="data row23 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row24_col0" class="data row24 col0" >Wheat flour</td>
+      <td id="T_a34c0_row24_col1" class="data row24 col1" >Atta</td>
+      <td id="T_a34c0_row24_col2" class="data row24 col2" >ATTA FINE</td>
+      <td id="T_a34c0_row24_col3" class="data row24 col3" >OK</td>
+      <td id="T_a34c0_row24_col4" class="data row24 col4" >Yes</td>
+      <td id="T_a34c0_row24_col5" class="data row24 col5" >kg</td>
+      <td id="T_a34c0_row24_col6" class="data row24 col6" >—</td>
+      <td id="T_a34c0_row24_col7" class="data row24 col7" >1</td>
+      <td id="T_a34c0_row24_col8" class="data row24 col8" >qty already in kg</td>
+      <td id="T_a34c0_row24_col9" class="data row24 col9" >548</td>
+      <td id="T_a34c0_row24_col10" class="data row24 col10" >698,774</td>
+      <td id="T_a34c0_row24_col11" class="data row24 col11" >698,774</td>
+      <td id="T_a34c0_row24_col12" class="data row24 col12" >46,457,498</td>
+      <td id="T_a34c0_row24_col13" class="data row24 col13" >66.5</td>
+      <td id="T_a34c0_row24_col14" class="data row24 col14" >0.97</td>
+      <td id="T_a34c0_row24_col15" class="data row24 col15" >—</td>
+      <td id="T_a34c0_row24_col16" class="data row24 col16" >2015-07</td>
+      <td id="T_a34c0_row24_col17" class="data row24 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row25_col0" class="data row25 col0" >Fresh vegetables</td>
+      <td id="T_a34c0_row25_col1" class="data row25 col1" >Vegetables</td>
+      <td id="T_a34c0_row25_col2" class="data row25 col2" >POTATO</td>
+      <td id="T_a34c0_row25_col3" class="data row25 col3" >OK</td>
+      <td id="T_a34c0_row25_col4" class="data row25 col4" >Yes</td>
+      <td id="T_a34c0_row25_col5" class="data row25 col5" >kg</td>
+      <td id="T_a34c0_row25_col6" class="data row25 col6" >—</td>
+      <td id="T_a34c0_row25_col7" class="data row25 col7" >1</td>
+      <td id="T_a34c0_row25_col8" class="data row25 col8" >qty already in kg</td>
+      <td id="T_a34c0_row25_col9" class="data row25 col9" >548</td>
+      <td id="T_a34c0_row25_col10" class="data row25 col10" >292,642</td>
+      <td id="T_a34c0_row25_col11" class="data row25 col11" >292,642</td>
+      <td id="T_a34c0_row25_col12" class="data row25 col12" >37,193,991</td>
+      <td id="T_a34c0_row25_col13" class="data row25 col13" >127.1</td>
+      <td id="T_a34c0_row25_col14" class="data row25 col14" >1.07</td>
+      <td id="T_a34c0_row25_col15" class="data row25 col15" >—</td>
+      <td id="T_a34c0_row25_col16" class="data row25 col16" >2015-07</td>
+      <td id="T_a34c0_row25_col17" class="data row25 col17" >2026-11</td>
+    </tr>
+    <tr>
+      <td id="T_a34c0_row26_col0" class="data row26 col0" >Wheat flour</td>
+      <td id="T_a34c0_row26_col1" class="data row26 col1" >Atta</td>
+      <td id="T_a34c0_row26_col2" class="data row26 col2" >ATTA CHAKKI</td>
+      <td id="T_a34c0_row26_col3" class="data row26 col3" >OK</td>
+      <td id="T_a34c0_row26_col4" class="data row26 col4" >Yes</td>
+      <td id="T_a34c0_row26_col5" class="data row26 col5" >kg</td>
+      <td id="T_a34c0_row26_col6" class="data row26 col6" >—</td>
+      <td id="T_a34c0_row26_col7" class="data row26 col7" >1</td>
+      <td id="T_a34c0_row26_col8" class="data row26 col8" >qty already in kg</td>
+      <td id="T_a34c0_row26_col9" class="data row26 col9" >548</td>
+      <td id="T_a34c0_row26_col10" class="data row26 col10" >231,520</td>
+      <td id="T_a34c0_row26_col11" class="data row26 col11" >231,520</td>
+      <td id="T_a34c0_row26_col12" class="data row26 col12" >16,291,721</td>
+      <td id="T_a34c0_row26_col13" class="data row26 col13" >70.4</td>
+      <td id="T_a34c0_row26_col14" class="data row26 col14" >1.03</td>
+      <td id="T_a34c0_row26_col15" class="data row26 col15" >—</td>
+      <td id="T_a34c0_row26_col16" class="data row26 col16" >2015-07</td>
+      <td id="T_a34c0_row26_col17" class="data row26 col17" >2026-11</td>
+    </tr>
+  </tbody>
+</table>
+</div><a class="f-btn" href="#demo" title="" download="mapping_audit.csv">⬇ Mapping audit (CSV)</a></div><div class="f-md"><div class="note "><b>Unit rules.</b> <i>Milk &amp; cooking oil:</i> quantities are packs, so litres = qty × litres per pack parsed from the item name (e.g. <code>C.OIL SEASONS 10LTR</code> × 10). <i>Meat, flour, rice, fruit &amp; vegetables:</i> quantities are already kg (an atta line named “1X50 KG” is priced per kg). <i>Eggs:</i> dozens. If any conversion looks wrong, add a row to <code>data/unit_overrides.csv</code> (columns <code>erp_item, qty_factor</code>) and re-run <code>prepare_data.py</code>.</div></div></div></main></div></form><script>
+(function(){
+const F=document.getElementById('ff'),CH=new Set(),KEY='fy:'+location.pathname;
+F.addEventListener('submit',()=>{F.querySelector('[name=__changed]').value=[...CH].join(',');try{sessionStorage.setItem(KEY,String(scrollY));
+ const op=[...document.querySelectorAll('details[data-id][open]')].map(d=>d.dataset.id);sessionStorage.setItem('fo:'+location.pathname,JSON.stringify(op))}catch(e){}
+ setTimeout(()=>document.body.classList.add('f-busy'),120)});
+const go=()=>{F.querySelector('[name=__click]').value='';F.requestSubmit?F.requestSubmit():F.submit()};
+F.addEventListener('change',e=>{const t=e.target,w=t.dataset&&t.dataset.w;if(!w)return;CH.add(w);if(t.dataset.auto!=='0')go()});
+F.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.w&&e.target.tagName==='INPUT'){CH.add(e.target.dataset.w);e.preventDefault();go()}});
+document.querySelectorAll('details.f-ms').forEach(d=>{const w=d.dataset.w;let before='';
+ d.addEventListener('toggle',()=>{const now=[...d.querySelectorAll('input[type=checkbox]:checked')].map(x=>x.value).join(',');
+  if(d.open){before=now;const q=d.querySelector('.f-msq');if(q)setTimeout(()=>q.focus(),30)}else if(now!==before){CH.add(w);go()}});
+ const q=d.querySelector('.f-msq');if(q){q.addEventListener('input',()=>{const s=q.value.toLowerCase();d.querySelectorAll('.f-msi').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(s)?'':'none')});
+  q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation()}})}
+ d.querySelector('[data-all]').addEventListener('click',e=>{e.preventDefault();d.querySelectorAll('.f-msi').forEach(l=>{if(l.style.display!=='none')l.querySelector('input').checked=true});CH.add(w)});
+ d.querySelector('[data-none]').addEventListener('click',e=>{e.preventDefault();d.querySelectorAll('.f-msi input').forEach(i=>i.checked=false);CH.add(w)});
+ d.querySelector('.f-msa button').addEventListener('click',()=>CH.add(w));});
+document.addEventListener('click',e=>{document.querySelectorAll('details.f-ms[open],details.f-pop[open]').forEach(d=>{if(!d.contains(e.target))d.open=false})});
+document.querySelectorAll('.f-tblwrap[data-sel]').forEach(t=>t.querySelectorAll('tbody tr').forEach((tr,i)=>tr.addEventListener('click',()=>{
+ F.querySelector('[name=__sel]').value=t.dataset.sel+':'+i;go()})));
+document.querySelectorAll('.f-tabh').forEach(b=>b.addEventListener('click',()=>{const box=b.closest('.f-tabs');
+ box.querySelectorAll('.f-tabh').forEach(x=>x.classList.toggle('on',x===b));box.querySelectorAll(':scope>.f-tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===b.dataset.tab));
+ window.dispatchEvent(new Event('resize'))}));
+document.querySelectorAll('.f-fsable').forEach(el=>{const w=document.createElement('div');w.className='f-fswrap';el.parentNode.insertBefore(w,el);w.appendChild(el);
+ const b=document.createElement('button');b.type='button';b.className='f-fsb';b.textContent='⛶ Full screen';w.appendChild(b);
+ b.addEventListener('click',()=>{const on=el.classList.toggle('f-full');b.textContent=on?'✕ Close':'⛶ Full screen';b.style.position=on?'fixed':'';b.style.zIndex=on?'210':'';
+  b.style.right=on?'22px':'';b.style.top=on?'20px':'';b.style.opacity=on?'1':'';if(el.classList.contains('f-chart')&&window.Plotly){el.style.height=on?'calc(100vh - 24px)':'';Plotly.Plots.resize(el)}})});
+try{const op=JSON.parse(sessionStorage.getItem('fo:'+location.pathname)||'[]');op.forEach(id=>{const d=document.querySelector('details.f-exp[data-id="'+id+'"]');if(d)d.open=true});
+ const y=sessionStorage.getItem(KEY);if(y!==null){sessionStorage.removeItem(KEY);scrollTo(0,+y);addEventListener('load',()=>scrollTo(0,+y))}}catch(e){}
+const MOB=()=>matchMedia('(max-width:900px)').matches,DK='fd:'+location.pathname.split('/')[1];
+document.querySelector('.f-back').addEventListener('click',()=>document.body.classList.remove('f-drawer'));
+F.addEventListener('submit',()=>{try{sessionStorage.setItem(DK,MOB()&&document.body.classList.contains('f-drawer')?'1':'0')}catch(e){}});
+try{if(MOB()&&sessionStorage.getItem(DK)==='1')document.body.classList.add('f-drawer')}catch(e){}
+const nv=document.querySelector('.f-navs a.on');if(nv&&MOB()){const r=nv.getBoundingClientRect(),q=nv.parentElement.getBoundingClientRect();nv.parentElement.scrollLeft+=r.left-q.left-8}
+document.querySelectorAll('.block-container table').forEach(t=>{let p=t.parentElement,c=false;while(p&&!p.classList.contains('block-container')){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll'){c=true;break}p=p.parentElement}
+ if(!c){const w=document.createElement('div');w.className='f-hscroll';t.parentNode.insertBefore(w,t);w.appendChild(t)}});
+const sb=document.querySelector('.f-sbt');if(sb)sb.addEventListener('click',()=>{if(MOB()){document.body.classList.toggle('f-drawer');return}const s=document.querySelector('.f-side');s.classList.toggle('hide');try{localStorage.setItem('fside',s.classList.contains('hide')?'0':'1')}catch(e){}window.dispatchEvent(new Event('resize'))});
+try{if(localStorage.getItem('fside')==='0')document.querySelector('.f-side').classList.add('hide')}catch(e){}
+function charts(){const els=document.querySelectorAll('script[data-chart]');if(!els.length)return;if(!window.Plotly){setTimeout(charts,80);return}
+ els.forEach(s=>{const el=document.getElementById(s.dataset.chart);if(!el||el.dataset.done)return;el.dataset.done=1;const f=JSON.parse(s.textContent);
+  Plotly.newPlot(el,f.data||[],Object.assign({autosize:true},f.layout||{}),{responsive:true,displaylogo:false})})}
+charts();
+document.querySelectorAll('details').forEach(d=>d.addEventListener('toggle',()=>setTimeout(()=>window.dispatchEvent(new Event('resize')),30)));
+})();
+</script></body></html>
