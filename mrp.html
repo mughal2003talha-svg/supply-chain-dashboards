@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MRP and Min/Max | Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>MRP and Min/Max</h1>
+<p class="lead mute">Nets stock against open orders and suggests what each buyer should purchase.</p>
+<div class="filters"><label>Buyer<select id="by"></select></label><label>Department<select id="dp"></select></label><label>Show<select id="sh"></select></label></div>
+<div class="kpis" id="k"></div>
+<div class="two">
+<section class="card"><h2>Purchase value by department</h2><p class="mute">PKR, suggested requisitions</p><div id="c1"></div></section>
+<section class="card"><h2>Purchase value by vendor</h2><p class="mute">PKR, eight largest</p><div id="c2"></div></section>
+</div>
+<section class="card"><h2>Requisition proposal</h2><p class="mute">Net stock = on hand + open PO + open STO. When it falls below min, order up to max in full packs.</p><div id="t"></div></section>
+</main>
+<script src="lib.js"></script>
+<script>
+const rows=catalog(180,33);
+rows.forEach(x=>{x.net=x.soh+x.po+x.sto;x.pr=x.net<x.min?Math.ceil((x.max-x.net)/x.pack)*x.pack:0;x.val=x.pr*x.price;x.act=x.pr?'Raise PR':x.net>x.max?'Above max':'No action'});
+options('#by',BUYERS,'All buyers');options('#dp',DEPTS,'All departments');options('#sh',['Needs a PR'],'All SKUs');
+const topBy=(v,k,n)=>{const g={};v.forEach(x=>{if(x.val)g[x[k]]=(g[x[k]]||0)+x.val});return Object.entries(g).sort((a,b)=>b[1]-a[1]).slice(0,n)};
+function draw(){const v=rows.filter(x=>(!$('#by').value||x.buyer===$('#by').value)&&(!$('#dp').value||x.dept===$('#dp').value)&&(!$('#sh').value||x.pr)),p=v.filter(x=>x.pr);
+  kpis('#k',[['SKUs in run',fmt(v.length),''],['Need a PR',fmt(p.length),v.length?pct(p.length/v.length)+' of SKUs':''],['PR quantity',short(sum(p,x=>x.pr)),'units'],['PR value','PKR '+short(sum(p,x=>x.val)),''],['On order',short(sum(v,x=>x.po+x.sto)),'units, open PO and STO']]);
+  bars('#c1',topBy(p,'dept',8),short,'Purchase value by department',['Department','PKR']);bars('#c2',topBy(p,'vendor',8),short,'Purchase value by vendor',['Vendor','PKR']);
+  grid('#t',[{h:'SKU',k:'sku'},{h:'Item',k:'name'},{h:'Buyer',k:'buyer'},{h:'Vendor',k:'vendor'},{h:'On hand',k:'soh',n:1},{h:'Open PO',k:'po',n:1},{h:'Open STO',k:'sto',n:1},{h:'Net',k:'net',n:1},{h:'Min',k:'min',n:1},{h:'Max',k:'max',n:1},{h:'Pack',k:'pack',n:1},{h:'PR qty',k:'pr',n:1},{h:'Action',k:'act',f:x=>pill(x==='Raise PR'?'bad':x==='No action'?'good':'warn',x)}],v,'mrp')}
+$('.filters').onchange=draw;draw();
+</script>
+</body>
+</html>

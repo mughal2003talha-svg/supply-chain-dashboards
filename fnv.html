@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FnV Dashboard | Demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>FnV Dashboard</h1>
+<p class="lead mute">Stock, sales, wastage and stockouts for a short-shelf-life fruit and vegetable range.</p>
+<div class="filters"><label>Store<select id="st"></select></label><label>Category<select id="ct"></select></label></div>
+<div class="kpis" id="k"></div>
+<div class="two">
+<section class="card"><h2>Daily sales</h2><p class="mute">Units sold, last 30 days</p><div id="c1"></div></section>
+<section class="card"><h2>Highest wastage</h2><p class="mute">Wasted units as a share of units received</p><div id="c2"></div></section>
+</div>
+<section class="card"><h2>SKU detail</h2><p class="mute">Click a heading to sort</p><div id="t"></div></section>
+</main>
+<script src="lib.js"></script>
+<script>
+const ITEMS={Fruit:['Apple','Banana','Orange','Mango','Grapes','Guava','Papaya','Melon'],Vegetable:['Tomato','Onion','Potato','Carrot','Cucumber','Capsicum','Cauliflower','Okra'],Leafy:['Spinach','Lettuce','Coriander','Mint']};
+const r=rng(11),rows=[];
+STORES.forEach(store=>Object.entries(ITEMS).forEach(([cat,a])=>a.forEach(name=>{
+  const base=15+r()*90,days=Array.from({length:30},(_,d)=>Math.round(base*(.8+r()*.4)*(d%7>4?1.35:1)));
+  const out=r()<.35?Math.ceil(r()*5):0;for(let i=0;i<out;i++)days[Math.floor(r()*30)]=0;
+  const sales=sum(days),waste=Math.round(sales*(cat==='Leafy'?.08+r()*.12:.02+r()*.08));
+  rows.push({store,cat,name,days,sales,waste,wr:waste/(sales+waste),out:days.filter(x=>!x).length,soh:Math.round(base*(r()*3.2)),base})})));
+options('#st',STORES,'All stores');options('#ct',Object.keys(ITEMS),'All categories');
+function draw(){const v=rows.filter(x=>(!$('#st').value||x.store===$('#st').value)&&(!$('#ct').value||x.cat===$('#ct').value));
+  const s=sum(v,x=>x.sales),w=sum(v,x=>x.waste);
+  kpis('#k',[['Units sold',short(s),'last 30 days'],['Wastage',pct(w/(s+w)),fmt(w)+' units'],['Stockout rate',pct(sum(v,x=>x.out)/(v.length*30)),'SKU-days with no sales'],['Days of cover',(sum(v,x=>x.soh)/(s/30)).toFixed(1),'stock on hand / daily sales']]);
+  lines('#c1',{label:'Daily units sold',x:Array.from({length:30},(_,i)=>'Day '+(i+1)),series:[{name:'Units sold',color:'var(--s1)',values:Array.from({length:30},(_,i)=>sum(v,x=>x.days[i]))}]});
+  const g={};v.forEach(x=>{const o=g[x.name]||(g[x.name]=[0,0]);o[0]+=x.waste;o[1]+=x.waste+x.sales});
+  bars('#c2',Object.entries(g).map(([n,o])=>[n,o[0]/o[1]]).sort((a,b)=>b[1]-a[1]).slice(0,8),pct,'Wastage rate by item',['Item','Wastage']);
+  v.forEach(x=>{x.cover=x.soh/(x.sales/30);x.flag=x.cover<.5?'Reorder':x.wr>.12?'High wastage':'On track'});
+  grid('#t',[{h:'Item',k:'name'},{h:'Category',k:'cat'},{h:'Store',k:'store'},{h:'Stock',k:'soh',n:1},{h:'Sold',k:'sales',n:1},{h:'Wasted',k:'waste',n:1},{h:'Wastage',k:'wr',n:1,f:pct},{h:'Stockout days',k:'out',n:1},{h:'Cover (days)',k:'cover',n:1,f:x=>x.toFixed(1)},{h:'Status',k:'flag',f:x=>pill(x==='Reorder'?'bad':x==='On track'?'good':'warn',x)}],v,'fnv')}
+$('.filters').onchange=draw;draw();
+</script>
+</body>
+</html>
